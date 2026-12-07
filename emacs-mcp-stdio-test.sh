@@ -47,6 +47,17 @@ verify_handshake_sequence() {
 	fi
 }
 
+check_exit_code() {
+	local -r expected="$1"
+	local -r actual="$2"
+
+	if [ "$actual" -ne "$expected" ]; then
+		echo "$TEST_CASE"
+		echo "FAIL: Expected exit code $expected, got $actual"
+		exit 1
+	fi
+}
+
 run_emacs_function() {
 	local -r func_name="$1"
 	local -r err_msg="$2"
@@ -76,6 +87,7 @@ readonly SERVER_PID=$!
 # shellcheck disable=SC2317,SC2329  # Called by trap
 cleanup() {
 	[ -n "${debug_log_file:-}" ] && [ -f "$debug_log_file" ] && rm -f "$debug_log_file"
+	[ -z "${socket_dir:-}" ] || rm -rf "$socket_dir"
 	rm -f "stdio-response.txt"
 	emacsclient -s "$TEST_SERVER_NAME" -e "(kill-emacs)" >/dev/null 2>&1 || true
 	wait "$SERVER_PID" 2>/dev/null || true
@@ -470,6 +482,52 @@ fi
 # Cleanup
 emacsclient -s "$TEST_SERVER_NAME" -e '(mcp-server-lib-unregister-tool "test-multibyte-check")' >/dev/null
 rm -f stdio-multibyte.txt
+TESTS_RUN=$((TESTS_RUN + 1))
+
+TEST_CASE="Test case 9: Init and stop functions with a socket path containing a space"
+
+# Reach the test server through a symlink whose path has a space.
+socket_dir=$(mktemp -d "${TMPDIR:-/tmp}/mcp-socket-$$-XXXXXX")
+server_socket=$(emacsclient -s "$TEST_SERVER_NAME" -e '(expand-file-name server-name server-socket-dir)')
+ln -s "${server_socket//\"/}" "$socket_dir/test server"
+debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX.log")
+STDIO_RC=0
+RESPONSE=$(printf '%s\n' "$INIT_REQUEST" | EMACS_MCP_DEBUG_LOG="$debug_log_file" \
+	$STDIO_SCRIPT --socket="$socket_dir/test server" --init-function=ignore --stop-function=ignore) ||
+	STDIO_RC=$?
+rm -r "$socket_dir"
+check_exit_code 0 "$STDIO_RC"
+if [[ "$RESPONSE" != '{"jsonrpc":"2.0","id":1,"result":'* ]]; then
+	echo "$TEST_CASE"
+	echo "FAIL: Expected an initialize response, got: $RESPONSE"
+	exit 1
+fi
+# The debug log shows each call as shell input: the socket path is one word.
+check_log_contains "$debug_log_file" 'MCP-INIT-CALL: emacsclient -s .*/test\\ server -e \\(ignore\\)$' \
+	"Debug log doesn't show the init call as shell input"
+check_log_contains "$debug_log_file" 'MCP-STOP-CALL: emacsclient -s .*/test\\ server -e \\(ignore\\)$' \
+	"Debug log doesn't show the stop call as shell input"
+rm "$debug_log_file"
+TESTS_RUN=$((TESTS_RUN + 1))
+
+TEST_CASE="Test case 10: Init and stop function names containing a shell-special character"
+
+emacsclient -s "$TEST_SERVER_NAME" -e "
+(progn
+  (defvar mcp-test--init-ran nil)
+  (defvar mcp-test--stop-ran nil)
+  (defun mcp-test--init\$fn () (setq mcp-test--init-ran t))
+  (defun mcp-test--stop\$fn () (setq mcp-test--stop-ran t)))
+" >/dev/null
+STDIO_RC=0
+$STDIO_CMD --init-function="mcp-test--init\$fn" --stop-function="mcp-test--stop\$fn" </dev/null || STDIO_RC=$?
+check_exit_code 0 "$STDIO_RC"
+FUNCTIONS_RAN=$(emacsclient -s "$TEST_SERVER_NAME" -e '(list mcp-test--init-ran mcp-test--stop-ran)')
+if [ "$FUNCTIONS_RAN" != "(t t)" ]; then
+	echo "$TEST_CASE"
+	echo "FAIL: Expected init and stop functions to have run, got: $FUNCTIONS_RAN"
+	exit 1
+fi
 TESTS_RUN=$((TESTS_RUN + 1))
 
 # Stop the MCP server at the end

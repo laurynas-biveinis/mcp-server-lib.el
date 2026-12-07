@@ -21,6 +21,14 @@ mcp-server-lib.el NEWS -- history of user-visible changes
     `:tools' specs.  Argument decoding is unchanged: null arrives as
     nil, an array as a vector and an object as an alist.
 
+** Bug Fixes
+
+*** `emacs-mcp-stdio.sh' passes `--socket' and function names verbatim
+    The `--init-function' and `--stop-function' calls no longer fail
+    when the `--socket' path contains spaces or other characters
+    special to the shell, and the shell no longer interprets `$',
+    backquotes, double quotes or backslashes in the function names.
+
 * Changes in mcp-server-lib 0.4.0 (2026-08-19)
 
 ** Breaking Changes

@@ -85,6 +85,16 @@ else
 	readonly SOCKET_OPTIONS=()
 fi
 
+# Run emacsclient with the socket options and arguments $2..., logging the call
+# as shell input under label $1.
+run_emacsclient() {
+	local -r label="$1"
+	shift
+	local -ra client_cmd=(emacsclient "${SOCKET_OPTIONS[@]+"${SOCKET_OPTIONS[@]}"}" "$@")
+	mcp_debug_log "$label" "${client_cmd[0]}$(printf ' %q' "${client_cmd[@]:1}")"
+	"${client_cmd[@]}"
+}
+
 # Log init function info if provided
 if [ -n "$INIT_FUNCTION" ]; then
 	mcp_debug_log "INFO" "Using init function: $INIT_FUNCTION"
@@ -111,15 +121,10 @@ fi
 
 # Initialize MCP if init function is provided
 if [ -n "$INIT_FUNCTION" ]; then
-	# shellcheck disable=SC2124
-	readonly INIT_CMD="emacsclient ${SOCKET_OPTIONS[@]+"${SOCKET_OPTIONS[@]}"} -e \"($INIT_FUNCTION)\""
-
-	mcp_debug_log "INIT-CALL" "$INIT_CMD"
-
 	# Execute the command and capture output and return code
 	init_stderr_file="/tmp/mcp-init-stderr.$$-$(date +%s%N)"
 	mcp_debug_log "INIT-STDERR-FILE" "$init_stderr_file"
-	INIT_OUTPUT=$(eval "$INIT_CMD" 2>"$init_stderr_file")
+	INIT_OUTPUT=$(run_emacsclient INIT-CALL -e "($INIT_FUNCTION)" 2>"$init_stderr_file")
 	INIT_RC=$?
 
 	# Log results
@@ -185,13 +190,8 @@ done
 if [ -n "$STOP_FUNCTION" ]; then
 	mcp_debug_log "INFO" "Stopping MCP with function: $STOP_FUNCTION"
 
-	# shellcheck disable=SC2124
-	readonly STOP_CMD="emacsclient ${SOCKET_OPTIONS[@]+"${SOCKET_OPTIONS[@]}"} -e \"($STOP_FUNCTION)\""
-
-	mcp_debug_log "STOP-CALL" "$STOP_CMD"
-
 	# Execute the command and capture output and return code
-	STOP_OUTPUT=$(eval "$STOP_CMD" 2>&1)
+	STOP_OUTPUT=$(run_emacsclient STOP-CALL -e "($STOP_FUNCTION)" 2>&1)
 	STOP_RC=$?
 
 	# Log results
