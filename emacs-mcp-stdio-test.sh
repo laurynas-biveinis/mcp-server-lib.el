@@ -65,7 +65,8 @@ run_emacs_function() {
 TESTS_RUN=0
 
 readonly TEST_SERVER_NAME="mcp-test-server-$$"
-readonly STDIO_CMD="./emacs-mcp-stdio.sh --socket=$TEST_SERVER_NAME"
+readonly STDIO_SCRIPT="./emacs-mcp-stdio.sh"
+readonly STDIO_CMD="$STDIO_SCRIPT --socket=$TEST_SERVER_NAME"
 
 emacs -Q --daemon="$TEST_SERVER_NAME" --load "$(pwd)/mcp-server-lib-metrics.el" --load "$(pwd)/mcp-server-lib.el" --load "$(pwd)/mcp-server-lib-commands.el" --eval "(mcp-server-lib-start)" 2>/dev/null &
 readonly SERVER_PID=$!
@@ -145,7 +146,7 @@ fi
 rm -f "$debug_log_file"
 TESTS_RUN=$((TESTS_RUN + 1))
 
-TEST_CASE="Test case 2: Debug logging with init and stop functions"
+TEST_CASE="Test case 2: Debug logging with init and stop functions, default socket"
 
 readonly INIT_FUNCTION="mcp-server-lib-start"
 readonly STOP_FUNCTION="mcp-server-lib-stop"
@@ -160,9 +161,12 @@ INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion"
 NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
 
-# Send all three requests to the script with the init and stop functions
-printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" | EMACS_MCP_DEBUG_LOG="$debug_log_file" \
-	$STDIO_CMD --init-function="$INIT_FUNCTION" --stop-function="$STOP_FUNCTION" >stdio-response.txt
+# Send all three requests to the script with the init and stop functions.  Run
+# it without --socket, as the README does, and have emacsclient find the test
+# server through EMACS_SOCKET_NAME instead.
+printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" |
+	EMACS_MCP_DEBUG_LOG="$debug_log_file" EMACS_SOCKET_NAME="$TEST_SERVER_NAME" \
+		$STDIO_SCRIPT --init-function="$INIT_FUNCTION" --stop-function="$STOP_FUNCTION" >stdio-response.txt
 
 if [ ! -f "$debug_log_file" ]; then
 	echo "$TEST_CASE"
@@ -204,6 +208,8 @@ check_log_contains "$debug_log_file" "MCP-RESPONSE" "Debug log doesn't contain t
 # Verify basic entries that should always exist
 check_log_contains "$debug_log_file" "MCP-INFO:.*init function\|No init function specified" "Debug log doesn't contain the init function info"
 check_log_contains "$debug_log_file" "MCP-INFO:.*Stopping MCP with function\|No stop function specified" "Debug log doesn't contain the stop function info"
+check_log_contains "$debug_log_file" 'MCP-INIT-CALL: emacsclient  *-e ' "Debug log doesn't show the init call without a socket option"
+check_log_contains "$debug_log_file" 'MCP-STOP-CALL: emacsclient  *-e ' "Debug log doesn't show the stop call without a socket option"
 
 # Verify that call/response cycle works
 check_log_contains "$debug_log_file" "MCP-REQUEST:" "Debug log doesn't contain the request"
