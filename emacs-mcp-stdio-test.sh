@@ -51,10 +51,10 @@ run_emacs_function() {
 	local -r func_name="$1"
 	local -r err_msg="$2"
 	local func_output
-	local func_return_code
+	local func_return_code=0
 
-	func_output=$(emacsclient -s "$TEST_SERVER_NAME" -e "($func_name)")
-	func_return_code=$?
+	# Capture the status without tripping set -e, so the FAIL message below prints
+	func_output=$(emacsclient -s "$TEST_SERVER_NAME" -e "($func_name)") || func_return_code=$?
 
 	if [ $func_return_code -ne 0 ] || [ "$func_output" != "t" ]; then
 		echo "FAIL: $err_msg, got output: $func_output, return code: $func_return_code"
