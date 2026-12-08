@@ -86,13 +86,41 @@ else
 fi
 
 # Run emacsclient with the socket options and arguments $2..., logging the call
-# as shell input under label $1.
+# as shell input under label $1 unless it is empty.  Log emacsclient's stderr,
+# and also print it if emacsclient fails.  Report a failure without stderr by
+# its exit status.
 run_emacsclient() {
 	local -r label="$1"
 	shift
 	local -ra client_cmd=(emacsclient "${SOCKET_OPTIONS[@]+"${SOCKET_OPTIONS[@]}"}" "$@")
-	mcp_debug_log "$label" "${client_cmd[0]}$(printf ' %q' "${client_cmd[@]:1}")"
-	"${client_cmd[@]}"
+	[ -z "$label" ] || mcp_debug_log "$label" "${client_cmd[0]}$(printf ' %q' "${client_cmd[@]:1}")"
+	local stderr_file client_stderr file_rc=0 client_rc=0
+	# emacsclient writes its stderr to a temporary file for this call, open
+	# for appending on fd 7 and for reading on fd 8, so that a process that
+	# emacsclient or a wrapper leaves running with that stderr does not hold
+	# up the call.  On Linux, >/dev/stderr reopens the file and truncates
+	# it: appending keeps writes through fd 7 from overwriting what such a
+	# writer wrote, and a file for each call keeps it from affecting other
+	# calls.  mktemp creates the file for this user only, under a umask
+	# that lets this user reopen it, and it is unlinked once open, so that
+	# nothing is left behind: the call ends if it cannot be.  The
+	# descriptors close with the command substitution that runs this
+	# function.
+	stderr_file=$(umask 077 && mktemp "${TMPDIR:-/tmp}/mcp-stdio.XXXXXX") || return
+	{ exec 7>>"$stderr_file" && exec 8<"$stderr_file"; } || file_rc=$?
+	rm -f "$stderr_file" || file_rc=$?
+	[ "$file_rc" -eq 0 ] || return "$file_rc"
+	"${client_cmd[@]}" 2>&7 7>&- 8<&- || client_rc=$?
+	client_stderr=$(cat <&8)
+	if [ -n "$client_stderr" ]; then
+		mcp_debug_log "EMACSCLIENT-STDERR" "$client_stderr"
+		[ "$client_rc" -eq 0 ] || printf '%s\n' "$client_stderr" >&2
+	elif [ "$client_rc" -ne 0 ]; then
+		local -r message="emacsclient exited with status $client_rc"
+		mcp_debug_log "EMACSCLIENT-ERROR" "$message"
+		echo "Error: $message" >&2
+	fi
+	return "$client_rc"
 }
 
 # Log init function info if provided
@@ -121,19 +149,8 @@ fi
 
 # Initialize MCP if init function is provided
 if [ -n "$INIT_FUNCTION" ]; then
-	# Execute the command and capture output and return code
-	init_stderr_file="/tmp/mcp-init-stderr.$$-$(date +%s%N)"
-	mcp_debug_log "INIT-STDERR-FILE" "$init_stderr_file"
-	INIT_OUTPUT=$(run_emacsclient INIT-CALL -e "($INIT_FUNCTION)" 2>"$init_stderr_file")
-	INIT_RC=$?
-
-	# Log results
-	mcp_debug_log "INIT-RC" "$INIT_RC"
+	INIT_OUTPUT=$(run_emacsclient INIT-CALL -e "($INIT_FUNCTION)")
 	mcp_debug_log "INIT-OUTPUT" "$INIT_OUTPUT"
-	if [ -s "$init_stderr_file" ]; then
-		mcp_debug_log "INIT-STDERR" "$(cat "$init_stderr_file")"
-	fi
-	rm -f "$init_stderr_file"
 else
 	mcp_debug_log "INFO" "Skipping init function call (none provided)"
 fi
@@ -154,16 +171,7 @@ while read -r line; do
 	# Handle nil responses from notifications by converting to empty string
 	elisp_expr="(base64-encode-string (encode-coding-string (or (mcp-server-lib-process-jsonrpc (base64-decode-string \"$base64_input\") \"$SERVER_ID\") \"\") 'utf-8 t) t)"
 
-	# Get response from emacsclient - capture stderr for debugging
-	stderr_file="/tmp/mcp-stderr.$$-$(date +%s%N)"
-	base64_response=$(emacsclient "${SOCKET_OPTIONS[@]+"${SOCKET_OPTIONS[@]}"}" -e "$elisp_expr" 2>"$stderr_file")
-
-	# Check for stderr output
-	if [ -s "$stderr_file" ]; then
-		mcp_debug_log "EMACSCLIENT-STDERR" "$(cat "$stderr_file")"
-	fi
-	rm -f "$stderr_file"
-
+	base64_response=$(run_emacsclient "" -e "$elisp_expr")
 	mcp_debug_log "BASE64-RESPONSE" "$base64_response"
 
 	# Handle the base64 response - first strip quotes if present
@@ -190,12 +198,7 @@ done
 if [ -n "$STOP_FUNCTION" ]; then
 	mcp_debug_log "INFO" "Stopping MCP with function: $STOP_FUNCTION"
 
-	# Execute the command and capture output and return code
-	STOP_OUTPUT=$(run_emacsclient STOP-CALL -e "($STOP_FUNCTION)" 2>&1)
-	STOP_RC=$?
-
-	# Log results
-	mcp_debug_log "STOP-RC" "$STOP_RC"
+	STOP_OUTPUT=$(run_emacsclient STOP-CALL -e "($STOP_FUNCTION)")
 	mcp_debug_log "STOP-OUTPUT" "$STOP_OUTPUT"
 else
 	mcp_debug_log "INFO" "Skipping stop function call (none provided)"

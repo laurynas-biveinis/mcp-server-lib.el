@@ -29,6 +29,15 @@ mcp-server-lib.el NEWS -- history of user-visible changes
     special to the shell, and the shell no longer interprets `$',
     backquotes, double quotes or backslashes in the function names.
 
+*** `emacs-mcp-stdio.sh' reports a failed `emacsclient' call
+    When an `emacsclient' call fails, the script prints emacsclient's
+    error message, or its exit status if it printed none, before
+    exiting, instead of exiting silently.  It keeps the stderr of each
+    emacsclient call in a temporary file in `TMPDIR' (/tmp if unset or
+    empty), which it deletes as soon as it has opened it, instead of
+    in files under predictable names in /tmp, which failed calls left
+    behind.  It exits if it cannot create that file.
+
 * Changes in mcp-server-lib 0.4.0 (2026-08-19)
 
 ** Breaking Changes
