@@ -133,6 +133,10 @@ else
 	mcp_debug_log "INFO" "Skipping init function call (none provided)"
 fi
 
+# The server id goes into the Elisp source base64-encoded, like each request,
+# so quotes or backslashes in it are not read as Elisp string syntax
+server_id_base64=$(printf '%s' "$SERVER_ID" | base64)
+
 # Process input and print response
 while read -r line; do
 	# Log the incoming request
@@ -147,7 +151,7 @@ while read -r line; do
 	# Process JSON-RPC request and return the result with proper UTF-8 encoding
 	# Encode the response to base64 to avoid any character encoding issues
 	# Handle nil responses from notifications by converting to empty string
-	elisp_expr="(base64-encode-string (encode-coding-string (or (mcp-server-lib-process-jsonrpc (base64-decode-string \"$base64_input\") \"$SERVER_ID\") \"\") 'utf-8 t) t)"
+	elisp_expr="(base64-encode-string (encode-coding-string (or (mcp-server-lib-process-jsonrpc (base64-decode-string \"$base64_input\") (decode-coding-string (base64-decode-string \"$server_id_base64\") 'utf-8)) \"\") 'utf-8 t) t)"
 
 	# Get response from emacsclient - capture stderr for debugging
 	stderr_file="/tmp/mcp-stderr.$$-$(date +%s%N)"
