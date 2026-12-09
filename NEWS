@@ -2,6 +2,18 @@ mcp-server-lib.el NEWS -- history of user-visible changes
 
 * Changes in mcp-server-lib 0.5.0 (unreleased)
 
+** Breaking Changes
+
+*** `emacs-mcp-stdio.sh' limits how long an `emacsclient' call may take
+    The stdio script kills an `emacsclient' call that has not finished
+    and closed its standard output within `EMACS_MCP_TIMEOUT' seconds (a
+    whole number from 0 to 99999999, default 60, 0 for no limit), prints
+    an error, and exits with status 124.  Emacs is not interrupted, so
+    the call may still complete there.  Previously the script waited
+    indefinitely.  Unless the limit is 0, the script exits at startup if
+    its bash lacks job control, and kills a running `emacsclient' call
+    when the script itself is killed.
+
 ** New Features
 
 *** Tool specs gained `:param-schemas' for per-parameter JSON types
