@@ -156,12 +156,15 @@ fi
 # Shell
 
 echo -n "Checking shell syntax... ${SHELL_FILES[*]} "
-if bash -n "${SHELL_FILES[@]}"; then
+# bash -n parses only its first file argument, so check each file on its own.
+for shell_file in "${SHELL_FILES[@]}"; do
+	bash -n "$shell_file" || SHELL_SYNTAX_FAILED=1
+done
+if [ $SHELL_SYNTAX_FAILED -eq 0 ]; then
 	echo "OK!"
 else
 	echo "shell syntax check failed!"
 	ERRORS=$((ERRORS + 1))
-	SHELL_SYNTAX_FAILED=1
 fi
 
 if [ $SHELL_SYNTAX_FAILED -eq 0 ]; then
