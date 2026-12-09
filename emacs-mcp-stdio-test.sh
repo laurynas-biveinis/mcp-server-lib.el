@@ -398,7 +398,7 @@ if [ "$TOOL_COUNT" -ne 1 ]; then
 fi
 
 # Verify tools/call returns server1's result
-if ! sed -n '3p' stdio-s1.txt | grep -q '"text":"result-from-server1"'; then
+if ! grep -q '"text":"result-from-server1"' <<<"$(sed -n '3p' stdio-s1.txt)"; then
 	echo "$TEST_CASE"
 	echo "FAIL: Server1 should return 'result-from-server1'"
 	cat stdio-s1.txt
@@ -410,7 +410,7 @@ printf "%s\n%s\n%s\n%s\n" "$INIT" "$NOTIF" "$TOOLS_LIST" "$CALL" |
 	$STDIO_CMD --server-id=stdio-server2 >stdio-s2.txt
 
 # Verify tools/call returns server2's result
-if ! sed -n '3p' stdio-s2.txt | grep -q '"text":"result-from-server2"'; then
+if ! grep -q '"text":"result-from-server2"' <<<"$(sed -n '3p' stdio-s2.txt)"; then
 	echo "$TEST_CASE"
 	echo "FAIL: Server2 should return 'result-from-server2'"
 	cat stdio-s2.txt
