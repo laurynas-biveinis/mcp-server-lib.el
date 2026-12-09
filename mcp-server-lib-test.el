@@ -1143,7 +1143,7 @@ afterward."
 
 (defun mcp-server-lib-test--verify-counts-then-unregister
     (server-id tools resources templates)
-  "Assert SERVER-ID lists TOOLS/RESOURCES/TEMPLATES counts, then unregister it once."
+  "Assert SERVER-ID lists TOOLS/RESOURCES/TEMPLATES counts, then unregister it."
   (mcp-server-lib-test--verify-list-counts
    server-id tools resources templates)
   (mcp-server-lib-unregister-server server-id))
