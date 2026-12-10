@@ -21,6 +21,14 @@ mcp-server-lib.el NEWS -- history of user-visible changes
     `:tools' specs.  Argument decoding is unchanged: null arrives as
     nil, an array as a vector and an object as an alist.
 
+** Bug Fixes
+
+*** `emacs-mcp-stdio.sh' passes any server id through unchanged
+    The server id from `--server-id=' (or the init function name) was
+    put into the Elisp expression between string quotes as is, so a
+    double quote in it made every request fail and a backslash was read
+    as an escape.  It is now passed base64-encoded, like the request.
+
 * Changes in mcp-server-lib 0.4.0 (2026-08-19)
 
 ** Breaking Changes

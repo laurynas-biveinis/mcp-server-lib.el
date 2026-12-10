@@ -464,6 +464,30 @@ emacsclient -s "$TEST_SERVER_NAME" -e '(mcp-server-lib-unregister-tool "test-mul
 rm -f stdio-multibyte.txt
 TESTS_RUN=$((TESTS_RUN + 1))
 
+TEST_CASE="Test case 9: Server ids with Elisp string syntax characters"
+
+# The id reaches Emacs as it was given: a backslash is not an escape, and a
+# double quote does not end the string. The id is not registered, so initialize
+# answers with it as serverInfo.name.
+check_server_id() {
+	local -r server_id="$1"
+	local -r expected_name="$2"
+	local response=""
+
+	response=$(echo "$INIT" | $STDIO_CMD --server-id="$server_id" 2>/dev/null) || true
+	if ! echo "$response" | grep -qF "\"serverInfo\":{\"name\":$expected_name,"; then
+		echo "$TEST_CASE"
+		echo "FAIL: Expected serverInfo.name $expected_name for server id $server_id"
+		echo "Response: $response"
+		exit 1
+	fi
+}
+
+check_server_id 'a\b' '"a\\b"'
+check_server_id 'a"b' '"a\"b"'
+check_server_id 'ąčę' '"ąčę"'
+TESTS_RUN=$((TESTS_RUN + 1))
+
 # Stop the MCP server at the end
 run_emacs_function "mcp-server-lib-stop" "Failed to stop MCP at end"
 
