@@ -71,6 +71,9 @@ Script options:
 
 For debugging, set =EMACS_MCP_DEBUG_LOG= to a file path.
 
+To limit how long each =emacsclient= call may take, set =EMACS_MCP_TIMEOUT= to a
+number of seconds (default 60, =0= for no limit).
+
 ** API Reference
 
 *** Registration
