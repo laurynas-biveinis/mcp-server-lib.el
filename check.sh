@@ -157,8 +157,13 @@ fi
 
 echo -n "Checking shell syntax... ${SHELL_FILES[*]} "
 # bash -n parses only its first file argument, so check each file on its own.
+# bash 3.2 (macOS /bin/bash) can print a syntax error and still exit 0, so any
+# output also fails the step.
 for shell_file in "${SHELL_FILES[@]}"; do
-	bash -n "$shell_file" || SHELL_SYNTAX_FAILED=1
+	if ! syntax_errors=$(bash -n "$shell_file" 2>&1) || [ -n "$syntax_errors" ]; then
+		printf '%s\n' "$syntax_errors"
+		SHELL_SYNTAX_FAILED=1
+	fi
 done
 if [ $SHELL_SYNTAX_FAILED -eq 0 ]; then
 	echo "OK!"
