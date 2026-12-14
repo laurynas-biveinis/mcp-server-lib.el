@@ -704,7 +704,8 @@ printf "%s\n%s\n%s\n%s\n" "$INIT" "$NOTIF" "$TOOLS_LIST" "$CALL" |
 
 # Verify tools/list shows exactly 1 tool
 TOOLS_RESP=$(sed -n '2p' stdio-s1.txt)
-TOOL_COUNT=$(echo "$TOOLS_RESP" | grep -o '"name":"multi-server-tool"' | wc -l)
+# No match must give 0 for the check below, not end the run under set -e and pipefail
+TOOL_COUNT=$(echo "$TOOLS_RESP" | { grep -o '"name":"multi-server-tool"' || true; } | wc -l)
 if [ "$TOOL_COUNT" -ne 1 ]; then
 	echo "$TEST_CASE"
 	echo "FAIL: Server1 should see exactly 1 tool, saw $TOOL_COUNT"
