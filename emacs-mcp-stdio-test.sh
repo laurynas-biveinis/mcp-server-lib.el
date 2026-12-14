@@ -409,16 +409,16 @@ NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
 
 # Send all three requests to the script - this should complete successfully
-set +e
+CMD_EXIT_CODE=0
 RESPONSE=$(printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" |
-	EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD)
-CMD_EXIT_CODE=$?
-set -e
-if [ $CMD_EXIT_CODE -ne 0 ]; then
+	EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD) ||
+	CMD_EXIT_CODE=$?
+if [ "$CMD_EXIT_CODE" -ne 0 ]; then
 	echo "STDIO command failed with exit code: $CMD_EXIT_CODE"
 	echo "Debug output may help identify the issue:"
 	cat "$debug_log_file"
 fi
+check_exit_code 0 "$CMD_EXIT_CODE"
 
 # Verify all handshake requests were processed
 verify_handshake_sequence "$debug_log_file"
