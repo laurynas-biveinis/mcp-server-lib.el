@@ -35,6 +35,12 @@ mcp-server-lib.el NEWS -- history of user-visible changes
 
 ** Bug Fixes
 
+*** `emacs-mcp-stdio.sh' passes any server id through unchanged
+    The server id from `--server-id=' (or the init function name) was
+    put into the Elisp expression between string quotes as is, so a
+    double quote in it made every request fail and a backslash was read
+    as an escape.  Thanks to Orion Wills (@brevitywithorion).
+
 *** `emacs-mcp-stdio.sh' passes `--socket' and function names verbatim
     The `--init-function' and `--stop-function' calls no longer fail
     when the `--socket' path contains spaces or other characters
