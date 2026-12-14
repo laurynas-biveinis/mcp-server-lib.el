@@ -383,6 +383,7 @@ readonly SERVER_PID=$!
 # shellcheck disable=SC2317,SC2329  # Called by trap
 cleanup() {
 	[ -n "${debug_log_file:-}" ] && [ -f "$debug_log_file" ] && rm -f "$debug_log_file"
+	[ -z "${debug_log_dir:-}" ] || rm -rf "$debug_log_dir"
 	[ -z "${socket_dir:-}" ] || rm -rf "$socket_dir"
 	if [ -n "${stub_dir:-}" ]; then
 		# A failed test can leave a stub's helper running.
@@ -489,12 +490,6 @@ printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" |
 	EMACS_MCP_DEBUG_LOG="$debug_log_file" EMACS_SOCKET_NAME="$TEST_SERVER_NAME" \
 		$STDIO_SCRIPT --init-function="$INIT_FUNCTION" --stop-function="$STOP_FUNCTION" >stdio-response.txt
 
-if [ ! -f "$debug_log_file" ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: Debug log file was not created: $debug_log_file"
-	exit 1
-fi
-
 # Verify all handshake requests were processed
 verify_handshake_sequence "$debug_log_file"
 
@@ -551,8 +546,10 @@ run_emacs_function "mcp-server-lib-start" "Failed to restart MCP"
 
 TEST_CASE="Test case 3: Debug logging without init and stop functions"
 
-# Test without init and stop functions
-debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
+# Test without init and stop functions.  Point the debug log at a file that
+# does not exist yet, to test that the script creates it.
+debug_log_dir=$(mktemp -d "$DEBUG_LOG_TEMPLATE")
+debug_log_file="$debug_log_dir/mcp-debug.log"
 
 # These are the three messages in the MCP protocol handshake
 INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
@@ -562,12 +559,6 @@ TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":3}'
 # Send all three requests to the script
 printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" | EMACS_MCP_DEBUG_LOG="$debug_log_file" \
 	$STDIO_CMD >stdio-response.txt
-
-if [ ! -f "$debug_log_file" ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: Debug log file was not created: $debug_log_file"
-	exit 1
-fi
 
 # Verify all handshake requests were processed
 verify_handshake_sequence "$debug_log_file"
@@ -604,7 +595,7 @@ if [ "$LINE_COUNT" -ne 2 ]; then
 	exit 1
 fi
 
-rm "$debug_log_file"
+rm -r "$debug_log_dir"
 rm -f "stdio-response.txt"
 TESTS_RUN=$((TESTS_RUN + 1))
 
