@@ -589,7 +589,7 @@ All tools are registered in a single bundled call under server-id
   (declare (indent 1) (debug t))
   `(mcp-server-lib-test--with-server
      :tools
-     (list ,@ (mapcar (lambda (spec) `(list ,@spec)) tools))
+     (list ,@(mapcar (lambda (spec) `(list ,@spec)) tools))
      (mcp-server-lib-ert-with-server :tools t :resources nil ,@body)))
 
 (defun mcp-server-lib-test--find-resource-by-uri (uri resources)
@@ -643,16 +643,14 @@ with expected properties."
             --resource)
            ,uri))
          (should (equal (alist-get 'name --resource) ,name))
-         ,@
-         (when description
-           `((should
-              (equal
-               (alist-get 'description --resource) ,description))))
-         ,@
-         (when mime-type
-           `((should
-              (equal
-               (alist-get 'mimeType --resource) ,mime-type))))))))
+         ,@(when description
+             `((should
+                (equal
+                 (alist-get 'description --resource) ,description))))
+         ,@(when mime-type
+             `((should
+                (equal
+                 (alist-get 'mimeType --resource) ,mime-type))))))))
 
 (defmacro mcp-server-lib-test--with-resources (resources &rest body)
   "Run BODY with MCP server active and RESOURCES registered.
@@ -683,28 +681,25 @@ expected properties."
              (should
               (= ,(length direct-resources) (length --resource-list)))
              ;; Verify only direct resources appear in the list
-             ,@
-             (mapcar
-              #'mcp-server-lib-test--build-resource-verification
-              direct-resources))
+             ,@(mapcar
+                #'mcp-server-lib-test--build-resource-verification
+                direct-resources))
            ;; Verify templates in resources/templates/list
-           ,@
-           (when template-resources
-             `((let
-                   ((--resource-list
-                     (mcp-server-lib-ert-get-resource-templates-list)))
-                 ;; Check we have the expected number of templates
-                 (should
-                  (= ,(length template-resources)
-                     (length --resource-list)))
-                 ;; Verify templates appear in the template list
-                 ,@
-                 (mapcar
-                  #'mcp-server-lib-test--build-resource-verification
-                  template-resources)))))))
+           ,@(when template-resources
+               `((let
+                     ((--resource-list
+                       (mcp-server-lib-ert-get-resource-templates-list)))
+                   ;; Check we have the expected number of templates
+                   (should
+                    (= ,(length template-resources)
+                       (length --resource-list)))
+                   ;; Verify templates appear in the template list
+                   ,@(mapcar
+                      #'mcp-server-lib-test--build-resource-verification
+                      template-resources)))))))
     `(mcp-server-lib-test--with-server
        :resources
-       (list ,@ (mapcar (lambda (spec) `(list ,@spec)) resources))
+       (list ,@(mapcar (lambda (spec) `(list ,@spec)) resources))
        (mcp-server-lib-ert-with-server
         :tools nil
         :resources
@@ -2292,8 +2287,7 @@ atomicity for the schema-error branch."
        :id "valid"
        :description "Valid")
       (mcp-server-lib-test--tool-handler-with-rest
-       :id
-       "bad-schema"
+       :id "bad-schema"
        :description "Has &rest parameters")))
    :type 'error)
   (mcp-server-lib-test--verify-default-server-empty))

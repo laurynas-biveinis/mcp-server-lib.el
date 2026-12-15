@@ -138,13 +138,11 @@ Example:
                   (= (+ ,errors-var ,expected-errors)
                      (mcp-server-lib-metrics-errors metrics-after))))
               after-checks)))
-    `(let* (,@
-            (nreverse before-bindings)
+    `(let* (,@(nreverse before-bindings)
             (,result-var
              (progn
                ,@body)))
-       ,@
-       (nreverse after-checks)
+       ,@(nreverse after-checks)
        ,result-var)))
 
 (defun mcp-server-lib-ert--validate-jsonrpc-response
