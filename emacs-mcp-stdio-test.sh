@@ -343,6 +343,30 @@ echo t"
 	rm stdio-stderr.txt
 }
 
+check_two_response_lines() {
+	local line_count
+	line_count=$(wc -l <stdio-response.txt)
+	if [ "$line_count" -ne 2 ]; then
+		echo "$TEST_CASE"
+		echo "FAIL: Expected 2 response lines (initialize and tools/list), got $line_count"
+		echo "Response: $(cat stdio-response.txt)"
+		exit 1
+	fi
+}
+
+check_empty_tools_response() {
+	local -r expected='{"jsonrpc":"2.0","id":2,"result":{"tools":[]}}'
+	local actual
+	actual=$(tail -n 1 stdio-response.txt)
+	if [ "$actual" != "$expected" ]; then
+		echo "$TEST_CASE"
+		echo "FAIL: tools/list response doesn't match expected"
+		echo "Expected: $expected"
+		echo "Actual: $actual"
+		exit 1
+	fi
+}
+
 run_emacs_function() {
 	local -r func_name="$1"
 	local -r err_msg="$2"
@@ -366,6 +390,10 @@ echo "(stdio script bash: $(env bash -c "echo \"\$BASH_VERSION\""))"
 readonly TEST_SERVER_NAME="mcp-test-server-$$"
 readonly STDIO_SCRIPT="./emacs-mcp-stdio.sh"
 readonly STDIO_CMD="$STDIO_SCRIPT --socket=$TEST_SERVER_NAME"
+# The three messages of the MCP protocol handshake
+readonly INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
+readonly NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
+readonly TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
 # These match the test server's socket given by name or by path.
 readonly CLIENT_PROCESS_PATTERN="emacsclient -s (.*/)?$TEST_SERVER_NAME( |\$)"
 readonly LEFTOVER_PROCESS_PATTERN="emacs-mcp-stdio\.sh --socket=(.*/)?$TEST_SERVER_NAME( |\$)|$CLIENT_PROCESS_PATTERN"
@@ -417,15 +445,10 @@ TEST_CASE="Test case 1: MCP protocol handshake sequence"
 # Create a log file for debugging
 debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 
-# These are the three messages in the MCP protocol handshake
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
-TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
-
 # Send all three requests to the script - this should complete successfully
 CMD_EXIT_CODE=0
-RESPONSE=$(printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" |
-	EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD) ||
+printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" |
+	EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD >stdio-response.txt ||
 	CMD_EXIT_CODE=$?
 if [ "$CMD_EXIT_CODE" -ne 0 ]; then
 	echo "STDIO command failed with exit code: $CMD_EXIT_CODE"
@@ -437,34 +460,12 @@ check_exit_code 0 "$CMD_EXIT_CODE"
 # Verify all handshake requests were processed
 verify_handshake_sequence "$debug_log_file"
 
-# Check that we got responses to both initialize and tools/list requests
-# We should have two lines in the output, one for each response
-LINE_COUNT=$(echo "$RESPONSE" | wc -l)
-if [ "$LINE_COUNT" -ne 2 ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: Expected 2 response lines (initialize and tools/list), got $LINE_COUNT"
-	echo "Response: $RESPONSE"
-	rm -f "$debug_log_file"
-	exit 1
-fi
-
-# Now extract the tools/list response (second line)
-TOOLS_RESPONSE=$(echo "$RESPONSE" | tail -n 1)
-
-# Check against the expected response format for tools/list
-readonly EXPECTED_TOOLS='{"jsonrpc":"2.0","id":2,"result":{"tools":[]}}'
-
-if [ "$TOOLS_RESPONSE" != "$EXPECTED_TOOLS" ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: tools/list response doesn't match expected"
-	echo "Expected: $EXPECTED_TOOLS"
-	echo "Actual: $TOOLS_RESPONSE"
-	rm -f "$debug_log_file"
-	exit 1
-fi
+check_two_response_lines
+check_empty_tools_response
 
 # Clean up
 rm -f "$debug_log_file"
+rm -f "stdio-response.txt"
 TESTS_RUN=$((TESTS_RUN + 1))
 
 TEST_CASE="Test case 2: Debug logging with init and stop functions, default socket"
@@ -476,11 +477,6 @@ readonly STOP_FUNCTION="mcp-server-lib-stop"
 run_emacs_function "mcp-server-lib-stop" "Failed to stop MCP"
 
 debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
-
-# These are the three messages in the MCP protocol handshake
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
-TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
 
 # Send all three requests to the script with the init and stop functions.  Run
 # it without --socket, as the README does, and have emacsclient find the test
@@ -498,29 +494,8 @@ fi
 # Verify all handshake requests were processed
 verify_handshake_sequence "$debug_log_file"
 
-# Check that we got responses to both initialize and tools/list requests
-# We should have two lines in the output, one for each response
-LINE_COUNT=$(wc -l <stdio-response.txt)
-if [ "$LINE_COUNT" -ne 2 ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: Expected 2 response lines (initialize and tools/list), got $LINE_COUNT"
-	echo "Response: $(cat stdio-response.txt)"
-	exit 1
-fi
-
-# Now extract the tools/list response (second line)
-TOOLS_RESPONSE=$(tail -n 1 stdio-response.txt)
-
-# Check against the expected response format for tools/list
-readonly EXPECTED_TOOLS_2='{"jsonrpc":"2.0","id":2,"result":{"tools":[]}}'
-
-if [ "$TOOLS_RESPONSE" != "$EXPECTED_TOOLS_2" ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: tools/list response doesn't match expected"
-	echo "Expected: $EXPECTED_TOOLS_2"
-	echo "Actual: $TOOLS_RESPONSE"
-	exit 1
-fi
+check_two_response_lines
+check_empty_tools_response
 
 # Check for responses from the handshake in the debug log
 check_log_contains "$debug_log_file" "MCP-BASE64-RESPONSE" "Debug log doesn't contain the Base64 response from emacsclient"
@@ -536,11 +511,7 @@ check_log_contains "$debug_log_file" 'MCP-STOP-CALL: emacsclient  *-e ' "Debug l
 check_log_contains "$debug_log_file" "MCP-REQUEST:" "Debug log doesn't contain the request"
 check_log_contains "$debug_log_file" "MCP-RESPONSE:" "Debug log doesn't contain the response"
 
-if ! grep -q -E '\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\]' "$debug_log_file"; then
-	echo "$TEST_CASE"
-	echo "FAIL: Debug log doesn't contain timestamps: $debug_log_file"
-	exit 1
-fi
+check_log_contains "$debug_log_file" '\[[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}]' "Debug log doesn't contain timestamps"
 
 rm "$debug_log_file"
 rm -f "stdio-response.txt"
@@ -553,11 +524,6 @@ TEST_CASE="Test case 3: Debug logging without init and stop functions"
 
 # Test without init and stop functions
 debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
-
-# These are the three messages in the MCP protocol handshake
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
-TOOLS_REQUEST='{"jsonrpc":"2.0","method":"tools/list","id":3}'
 
 # Send all three requests to the script
 printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" | EMACS_MCP_DEBUG_LOG="$debug_log_file" \
@@ -588,29 +554,15 @@ check_log_contains "$debug_log_file" "MCP-INFO:.*Skipping init function call\|No
 # Verify info messages about skipping stop or stopping with function
 check_log_contains "$debug_log_file" "MCP-INFO:.*Skipping stop function call\|Stopping MCP with function" "Debug log doesn't contain the stop function skip/use message"
 
-if ! grep -q -E '\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\]' "$debug_log_file"; then
-	echo "$TEST_CASE"
-	echo "FAIL: Debug log doesn't contain timestamps: $debug_log_file"
-	exit 1
-fi
+check_log_contains "$debug_log_file" '\[[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} [0-9]\{2\}:[0-9]\{2\}:[0-9]\{2\}]' "Debug log doesn't contain timestamps"
 
-# Check that we got responses to both initialize and tools/list requests
-# We should have two lines in the output, one for each response
-LINE_COUNT=$(wc -l <stdio-response.txt)
-if [ "$LINE_COUNT" -ne 2 ]; then
-	echo "$TEST_CASE"
-	echo "FAIL: Expected 2 response lines (initialize and tools/list), got $LINE_COUNT"
-	echo "Response: $(cat stdio-response.txt)"
-	exit 1
-fi
+check_two_response_lines
 
 rm "$debug_log_file"
 rm -f "stdio-response.txt"
 TESTS_RUN=$((TESTS_RUN + 1))
 
 TEST_CASE="Test case 4: Debug logging with invalid path"
-
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
 
 if echo "$INIT_REQUEST" | EMACS_MCP_DEBUG_LOG="/non-existent-dir/mcp-debug.log" \
 	$STDIO_CMD >stdio-response.txt 2>/dev/null; then
@@ -635,8 +587,6 @@ emacsclient -s "$TEST_SERVER_NAME" -e "
 )
 " >/dev/null
 
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 TOOLS_CALL="{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":4,\"params\":{\"name\":\"test-quote-string\"}}"
 
 printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_CALL" | $STDIO_CMD >stdio-response.txt
@@ -663,8 +613,6 @@ emacsclient -s "$TEST_SERVER_NAME" -e "
 )
 " >/dev/null
 
-INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 TOOLS_CALL="{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":5,\"params\":{\"name\":\"test-original-payload\"}}"
 
 debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
