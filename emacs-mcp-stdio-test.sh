@@ -389,7 +389,7 @@ cleanup() {
 	fi
 	[ -z "${stdio_tmpdir:-}" ] || rm -rf "$stdio_tmpdir"
 	[ -z "${fd_dir:-}" ] || rm -rf "$fd_dir"
-	rm -f "stdio-response.txt" "stdio-stderr.txt"
+	rm -f stdio-response.txt stdio-stderr.txt stdio-s1.txt stdio-s2.txt stdio-multibyte.txt
 	# A test that fails while Emacs is stopped must not hang the cleanup.
 	[ -z "${EMACS_PID:-}" ] || kill -CONT "$EMACS_PID" 2>/dev/null || true
 	emacsclient -s "$TEST_SERVER_NAME" -e "(kill-emacs)" >/dev/null 2>&1 || true
