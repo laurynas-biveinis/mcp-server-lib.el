@@ -324,7 +324,9 @@ check_call_leaving_process() {
 	local -r expected_stderr="$3"
 	local stdio_rc
 
-	make_stub_command emacsclient "bash -c 'set -m; sleep 30 $redirections & echo \$! >\"\$0\"' \"\${0%/*}/$STUB_HELPER_PID_FILE\"
+	# bash's own stderr is /dev/null: on macOS, a job's child sometimes fails to
+	# set the process group that bash has already set for it, and says so.
+	make_stub_command emacsclient "bash -c 'set -m; sleep 30 $redirections 2>&3 3>&- & echo \$! >\"\$0\"' \"\${0%/*}/$STUB_HELPER_PID_FILE\" 3>&2 2>/dev/null
 echo t"
 	stdio_tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/mcp-stdio-tmp-$$-XXXXXX")
 	PATH="$stub_dir:$PATH" EMACS_MCP_TIMEOUT=1 TMPDIR="$stdio_tmpdir" $STDIO_CMD --init-function=ignore \
