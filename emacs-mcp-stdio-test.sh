@@ -167,7 +167,7 @@ check_times_out_on_stopped_emacs() {
 	shift 2
 	local stdio_rc
 
-	debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX")
+	debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 	kill -STOP "$EMACS_PID"
 	printf '%s' "$input" | EMACS_MCP_TIMEOUT=1 EMACS_MCP_DEBUG_LOG="$debug_log_file" \
 		$STDIO_CMD "$@" >/dev/null 2>stdio-stderr.txt &
@@ -243,7 +243,7 @@ check_reports_failed_call() {
 	shift 2
 	local stdio_rc=0
 
-	debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX")
+	debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 	printf '%s' "$input" | EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD "$@" \
 		>/dev/null 2>stdio-stderr.txt || stdio_rc=$?
 	check_exit_code 1 "$stdio_rc"
@@ -292,7 +292,7 @@ check_stub_emacsclient_call() {
 	local stdio_rc=0
 
 	make_stub_command emacsclient "$stub_body"
-	debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX")
+	debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 	stdio_tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/mcp-stdio-tmp-$$-XXXXXX")
 	printf '%s' "$input" | PATH="$stub_dir:$PATH" TMPDIR="$stdio_tmpdir" EMACS_MCP_DEBUG_LOG="$debug_log_file" \
 		$STDIO_CMD --init-function=ignore "$@" 2>stdio-stderr.txt || stdio_rc=$?
@@ -358,6 +358,8 @@ readonly STDIO_CMD="$STDIO_SCRIPT --socket=$TEST_SERVER_NAME"
 readonly CLIENT_PROCESS_PATTERN="emacsclient -s (.*/)?$TEST_SERVER_NAME( |\$)"
 readonly LEFTOVER_PROCESS_PATTERN="emacs-mcp-stdio\.sh --socket=(.*/)?$TEST_SERVER_NAME( |\$)|$CLIENT_PROCESS_PATTERN"
 readonly TIMEOUT_ERROR="Error: emacsclient timed out after 1s"
+# No suffix after the X's: BSD mktemp (macOS) only replaces trailing X's.
+readonly DEBUG_LOG_TEMPLATE="${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX"
 # A stub records the PID of a helper it leaves running in this file in stub_dir.
 readonly STUB_HELPER_PID_FILE="helper.pid"
 # Test the stdio script's defaults, not the caller's settings.
@@ -401,7 +403,7 @@ readonly EMACS_PID
 TEST_CASE="Test case 1: MCP protocol handshake sequence"
 
 # Create a log file for debugging
-debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX.log")
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 
 # These are the three messages in the MCP protocol handshake
 INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
@@ -461,7 +463,7 @@ readonly STOP_FUNCTION="mcp-server-lib-stop"
 # Stop MCP for this test as we want to test explicit init/stop functions
 run_emacs_function "mcp-server-lib-stop" "Failed to stop MCP"
 
-debug_log_file=$(mktemp /tmp/mcp-debug-$$-XXXXXX.log)
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 
 # These are the three messages in the MCP protocol handshake
 INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
@@ -538,7 +540,7 @@ run_emacs_function "mcp-server-lib-start" "Failed to restart MCP"
 TEST_CASE="Test case 3: Debug logging without init and stop functions"
 
 # Test without init and stop functions
-debug_log_file=$(mktemp /tmp/mcp-debug-$$-XXXXXX.log)
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 
 # These are the three messages in the MCP protocol handshake
 INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{"roots":{}},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
@@ -653,7 +655,7 @@ INIT_REQUEST='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion"
 NOTIFICATION='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 TOOLS_CALL="{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"id\":5,\"params\":{\"name\":\"test-original-payload\"}}"
 
-debug_log_file=$(mktemp /tmp/mcp-debug-$$-XXXXXX.log)
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_CALL" |
 	EMACS_MCP_DEBUG_LOG="$debug_log_file" $STDIO_CMD >stdio-response.txt 2>/dev/null
 
@@ -785,7 +787,7 @@ TEST_CASE="Test case 9: Init and stop functions with a socket path containing a 
 # Reach the test server through a symlink whose path has a space.
 socket_dir=$(mktemp -d "${TMPDIR:-/tmp}/mcp-socket-$$-XXXXXX")
 ln -s "$SERVER_SOCKET" "$socket_dir/test server"
-debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX.log")
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 STDIO_RC=0
 RESPONSE=$(printf '%s\n' "$INIT_REQUEST" | EMACS_MCP_DEBUG_LOG="$debug_log_file" \
 	$STDIO_SCRIPT --socket="$socket_dir/test server" --init-function=ignore --stop-function=ignore) ||
@@ -1090,7 +1092,7 @@ TESTS_RUN=$((TESTS_RUN + 1))
 
 TEST_CASE="Test case 29: A call that finishes within the largest EMACS_MCP_TIMEOUT leaves no processes or stderr behind"
 
-debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX")
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 # Stop Emacs until the call has started, to find its process group.
 kill -STOP "$EMACS_PID"
 EMACS_MCP_TIMEOUT=99999999 EMACS_MCP_DEBUG_LOG="$debug_log_file" \
@@ -1191,7 +1193,7 @@ TESTS_RUN=$((TESTS_RUN + 1))
 
 TEST_CASE="Test case 41: EMACS_MCP_TIMEOUT=0 waits for Emacs without a limit"
 
-debug_log_file=$(mktemp "${TMPDIR:-/tmp}/mcp-debug-$$-XXXXXX")
+debug_log_file=$(mktemp "$DEBUG_LOG_TEMPLATE")
 kill -STOP "$EMACS_PID"
 EMACS_MCP_TIMEOUT=0 EMACS_MCP_DEBUG_LOG="$debug_log_file" \
 	start_stdio_job $STDIO_SCRIPT --socket="$TEST_SERVER_NAME"
