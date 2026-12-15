@@ -30,6 +30,14 @@ check_log_not_contains() {
 verify_handshake_sequence() {
 	local -r debug_log="$1"
 
+	# grep -c prints no count for a missing log, and [ "" -ne 1 ] is an error,
+	# not a failed test, so check the log first.
+	if [ ! -f "$debug_log" ] || [ ! -r "$debug_log" ]; then
+		echo "$TEST_CASE"
+		echo "FAIL: Debug log file is missing or unreadable: $debug_log"
+		exit 1
+	fi
+
 	# Verify from the log file that all requests were processed
 	local -r init_count=$(grep -c "MCP-REQUEST.*$INIT_REQUEST" "$debug_log")
 	local -r notification_count=$(grep -c "MCP-REQUEST.*$NOTIFICATION" "$debug_log")
@@ -51,7 +59,9 @@ check_exit_code() {
 	local -r expected="$1"
 	local -r actual="$2"
 
-	if [ "$actual" -ne "$expected" ]; then
+	# Compare as strings: -ne treats an empty or non-integer value as an error,
+	# which the if would take as a pass.
+	if [ "$actual" != "$expected" ]; then
 		echo "$TEST_CASE"
 		echo "FAIL: Expected exit code $expected, got $actual"
 		exit 1
