@@ -1290,6 +1290,35 @@ done
 rm stdio-response.txt stdio-stderr.txt
 TESTS_RUN=$((TESTS_RUN + 1))
 
+TEST_CASE="Test case 46: Server ids reach Emacs unchanged"
+
+# The id reaches Emacs as it was given: a backslash is not an escape, and a
+# double quote does not end the string. The id is not registered, so initialize
+# answers with it as serverInfo.name.
+check_server_id() {
+	local -r server_id="$1"
+	local -r expected_name="$2"
+	local response=""
+	local stdio_rc=0
+
+	response=$(echo "$INIT" | $STDIO_CMD --server-id="$server_id" 2>stdio-stderr.txt) || stdio_rc=$?
+	check_exit_code 0 "$stdio_rc"
+	check_stderr ""
+	if ! echo "$response" | grep -qF "\"serverInfo\":{\"name\":$expected_name,"; then
+		echo "$TEST_CASE"
+		echo "FAIL: Expected serverInfo.name $expected_name for server id $server_id"
+		echo "Response: $response"
+		exit 1
+	fi
+	rm stdio-stderr.txt
+}
+
+check_server_id 'a\b' '"a\\b"'
+check_server_id 'a"b' '"a\"b"'
+check_server_id 'ąčę' '"ąčę"'
+check_server_id $'a\rb' '"a\rb"'
+TESTS_RUN=$((TESTS_RUN + 1))
+
 # Stop the MCP server at the end
 run_emacs_function "mcp-server-lib-stop" "Failed to stop MCP at end"
 
