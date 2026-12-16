@@ -645,14 +645,10 @@ emacsclient -s "$TEST_SERVER_NAME" -e "
    :server-id \"stdio-server2\"))
 " >/dev/null
 
-# Requests
-INIT='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIF='{"jsonrpc":"2.0","method":"notifications/initialized"}'
-TOOLS_LIST='{"jsonrpc":"2.0","method":"tools/list","id":2}'
 CALL='{"jsonrpc":"2.0","method":"tools/call","id":3,"params":{"name":"multi-server-tool"}}'
 
 # Test server1
-printf "%s\n%s\n%s\n%s\n" "$INIT" "$NOTIF" "$TOOLS_LIST" "$CALL" |
+printf "%s\n%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" "$CALL" |
 	$STDIO_CMD --server-id=stdio-server1 >stdio-s1.txt
 
 # Verify tools/list shows exactly 1 tool
@@ -675,7 +671,7 @@ if ! grep -q '"text":"result-from-server1"' <<<"$(sed -n '3p' stdio-s1.txt)"; th
 fi
 
 # Test server2
-printf "%s\n%s\n%s\n%s\n" "$INIT" "$NOTIF" "$TOOLS_LIST" "$CALL" |
+printf "%s\n%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$TOOLS_REQUEST" "$CALL" |
 	$STDIO_CMD --server-id=stdio-server2 >stdio-s2.txt
 
 # Verify tools/call returns server2's result
@@ -715,11 +711,9 @@ MCP Parameters:
     :description \"Checks non-ASCII parameter\"))
 " >/dev/null
 
-INIT='{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
-NOTIF='{"jsonrpc":"2.0","method":"notifications/initialized"}'
 CALL='{"jsonrpc":"2.0","method":"tools/call","id":3,"params":{"name":"test-multibyte-check","arguments":{"input-string":"ąčę"}}}'
 
-printf "%s\n%s\n%s\n" "$INIT" "$NOTIF" "$CALL" | $STDIO_CMD >stdio-multibyte.txt
+printf "%s\n%s\n%s\n" "$INIT_REQUEST" "$NOTIFICATION" "$CALL" | $STDIO_CMD >stdio-multibyte.txt
 
 if ! grep -q '"multibyte-match"' stdio-multibyte.txt; then
 	echo "$TEST_CASE"
@@ -1301,7 +1295,7 @@ check_server_id() {
 	local response=""
 	local stdio_rc=0
 
-	response=$(echo "$INIT" | $STDIO_CMD --server-id="$server_id" 2>stdio-stderr.txt) || stdio_rc=$?
+	response=$(echo "$INIT_REQUEST" | $STDIO_CMD --server-id="$server_id" 2>stdio-stderr.txt) || stdio_rc=$?
 	check_exit_code 0 "$stdio_rc"
 	check_stderr ""
 	if ! grep -qF "\"serverInfo\":{\"name\":$expected_name," <<<"$response"; then
