@@ -1304,7 +1304,7 @@ check_server_id() {
 	response=$(echo "$INIT" | $STDIO_CMD --server-id="$server_id" 2>stdio-stderr.txt) || stdio_rc=$?
 	check_exit_code 0 "$stdio_rc"
 	check_stderr ""
-	if ! echo "$response" | grep -qF "\"serverInfo\":{\"name\":$expected_name,"; then
+	if ! grep -qF "\"serverInfo\":{\"name\":$expected_name," <<<"$response"; then
 		echo "$TEST_CASE"
 		echo "FAIL: Expected serverInfo.name $expected_name for server id $server_id"
 		echo "Response: $response"
