@@ -36,3 +36,7 @@
 (source "gnu")
 
 (depends-on "emacs" "27.1")
+
+;; The formatter and linter register different safe directory variables.
+;; Apply the known ones even when the other package isn't loaded.
+(setq enable-local-variables :safe)

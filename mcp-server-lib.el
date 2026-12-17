@@ -120,8 +120,7 @@ is the server implementation's own version, distinct from
 
 ;;; Internal Constants
 
-(defconst mcp-server-lib--uri-scheme-regex
-  "[a-zA-Z][a-zA-Z0-9+.-]*://"
+(defconst mcp-server-lib--uri-scheme-regex "[a-zA-Z][a-zA-Z0-9+.-]*://"
   "Regex pattern matching URI scheme according to RFC 3986.
 Matches scheme names that start with a letter followed by any combination
 of letters, digits, plus, period, or hyphen, ending with ://")
@@ -163,8 +162,7 @@ Keys are server-id strings, values are hash tables of tool-id to tool-data.")
   "Hash table of registered MCP resources by server.
 Keys are server-id strings, values are hash tables of URI to resource-data.")
 
-(defvar mcp-server-lib--resource-templates
-  (make-hash-table :test 'equal)
+(defvar mcp-server-lib--resource-templates (make-hash-table :test 'equal)
   "Hash table of registered MCP resource templates by server.
 Keys are server-id strings, values are hash tables of template
 to template-data.")
@@ -206,8 +204,7 @@ Returns a hash table mapping URI to resource-data."
 Returns a hash table mapping template to template-data."
   (or (gethash server-id mcp-server-lib--resource-templates)
       (let ((templates-table (make-hash-table :test 'equal)))
-        (puthash
-         server-id templates-table mcp-server-lib--resource-templates)
+        (puthash server-id templates-table mcp-server-lib--resource-templates)
         templates-table)))
 
 (defun mcp-server-lib--jsonrpc-response (id result)
@@ -216,7 +213,7 @@ Returns a hash table mapping template to template-data."
 
 
 (defun mcp-server-lib--param-name-matches-arg-p (param-name arg)
-  "Return t if PARAM-NAME matches ARG symbol name."
+  "Return t if PARAM-NAME is the name of the symbol ARG."
   (string= param-name (symbol-name arg)))
 
 (defun mcp-server-lib--validate-param-for-saving
@@ -267,25 +264,22 @@ doesn't match function arguments, or if any parameter is not documented."
 
   (let ((descriptions nil))
     (when docstring
-      (when
-          (string-match
-           "MCP Parameters:[\n\r]+\\(\\(?:[ \t]+[^ \t\n\r].*[\n\r]*\\)*\\)"
-           docstring)
-        (let
-            ((params-text (match-string 1 docstring))
-             ;; Match param definitions:
-             ;; spaces (min-max), name, whitespace, hyphen
-             (param-regex
-              (format
-               "^[ ]\\{%d,%d\\}\\([^ \t\n\r]+\\)[ \t]*-[ \t]*\\(.*\\)$"
-               mcp-server-lib--param-indent-min
-               mcp-server-lib--param-indent-max))
-             ;; Match continuation lines: 6+ spaces
-             (continuation-regex
-              (format "^[ ]\\{%d,\\}\\(.*\\)$"
-                      mcp-server-lib--continuation-indent-min))
-             (current-param nil)
-             (current-desc nil))
+      (when (string-match
+             "MCP Parameters:[\n\r]+\\(\\(?:[ \t]+[^ \t\n\r].*[\n\r]*\\)*\\)"
+             docstring)
+        (let ((params-text (match-string 1 docstring))
+              ;; Match param definitions:
+              ;; spaces (min-max), name, whitespace, hyphen
+              (param-regex
+               (format "^[ ]\\{%d,%d\\}\\([^ \t\n\r]+\\)[ \t]*-[ \t]*\\(.*\\)$"
+                       mcp-server-lib--param-indent-min
+                       mcp-server-lib--param-indent-max))
+              ;; Match continuation lines: 6+ spaces
+              (continuation-regex
+               (format "^[ ]\\{%d,\\}\\(.*\\)$"
+                       mcp-server-lib--continuation-indent-min))
+              (current-param nil)
+              (current-desc nil))
           (with-temp-buffer
             (insert params-text)
             (goto-char (point-min))
@@ -297,8 +291,7 @@ doesn't match function arguments, or if any parameter is not documented."
                 (when current-param
                   (mcp-server-lib--validate-param-for-saving
                    current-param arglist descriptions)
-                  (push (cons
-                         current-param (string-trim current-desc))
+                  (push (cons current-param (string-trim current-desc))
                         descriptions))
                 ;; Start new parameter
                 (setq current-param (match-string 1))
@@ -309,10 +302,9 @@ doesn't match function arguments, or if any parameter is not documented."
                 (if current-param
                     (setq current-desc
                           (concat current-desc " " (match-string 1)))
-                  (error
-                   "Continuation line without parameter at line %d: %S"
-                   (line-number-at-pos)
-                   (string-trim (match-string 0))))
+                  (error "Continuation line without parameter at line %d: %S"
+                         (line-number-at-pos)
+                         (string-trim (match-string 0))))
                 (forward-line))
                ;; Empty or other line
                (t
@@ -321,8 +313,8 @@ doesn't match function arguments, or if any parameter is not documented."
             (when current-param
               (mcp-server-lib--validate-param-for-saving
                current-param arglist descriptions)
-              (push (cons current-param (string-trim current-desc))
-                    descriptions)))))
+              (push
+               (cons current-param (string-trim current-desc)) descriptions)))))
       ;; Check that all function parameters have descriptions
       (dolist (arg arglist)
         (let ((arg-name (symbol-name arg)))
@@ -330,9 +322,8 @@ doesn't match function arguments, or if any parameter is not documented."
           (unless (or (string= arg-name "&optional")
                       (string= arg-name "&rest")
                       (assoc arg-name descriptions))
-            (error
-             "Function parameter '%s' missing from MCP Parameters section"
-             arg-name)))))
+            (error "Function parameter '%s' missing from MCP Parameters section"
+                   arg-name)))))
     descriptions))
 
 (defun mcp-server-lib--validate-param-schemas (param-schemas arglist)
@@ -349,29 +340,25 @@ must be valid per `mcp-server-lib--schema-type-p'."
   (let ((seen nil))
     (dolist (entry param-schemas)
       (unless (and (consp entry) (stringp (car entry)))
-        (error "Tool :param-schemas names must be strings, got %S"
-               entry))
+        (error "Tool :param-schemas names must be strings, got %S" entry))
       (let ((param-name (car entry))
             (schema (cdr entry)))
         (when (member param-name seen)
-          (error "Duplicate parameter '%s' in :param-schemas"
-                 param-name))
+          (error "Duplicate parameter '%s' in :param-schemas" param-name))
         (push param-name seen)
-        (unless (and
-                 (not (string= param-name "&optional"))
-                 (cl-member
-                  param-name
-                  arglist
-                  :test #'mcp-server-lib--param-name-matches-arg-p))
-          (error
-           "Parameter '%s' in :param-schemas not in function args %S"
-           param-name arglist))
+        (unless (and (not (string= param-name "&optional"))
+                     (cl-member
+                      param-name
+                      arglist
+                      :test #'mcp-server-lib--param-name-matches-arg-p))
+          (error "Parameter '%s' in :param-schemas not in function args %S"
+                 param-name
+                 arglist))
         (unless (and (consp schema)
                      (proper-list-p schema)
                      (cl-every #'consp schema))
-          (error
-           "Tool :param-schemas schema for '%s' must be a non-empty alist"
-           param-name))
+          (error "Tool :param-schemas schema for '%s' must be a non-empty alist"
+                 param-name))
         (condition-case nil
             (json-encode schema)
           (error
@@ -383,12 +370,11 @@ must be valid per `mcp-server-lib--schema-type-p'."
            "Tool :param-schemas schema for '%s' must not set description; \
 document the parameter under MCP Parameters"
            param-name))
-        (when-let* ((type
-                     (mcp-server-lib--schema-field schema "type")))
+        (when-let* ((type (mcp-server-lib--schema-field schema "type")))
           (unless (mcp-server-lib--schema-type-p (cdr type))
-            (error
-             "Tool :param-schemas schema for '%s' has an invalid type: %S"
-             param-name (cdr type))))))))
+            (error "Tool :param-schemas schema for '%s' has an invalid type: %S"
+                   param-name
+                   (cdr type))))))))
 
 (defun mcp-server-lib--schema-field (schema name)
   "Return the field of SCHEMA, an alist, whose key is spelled NAME.
@@ -409,8 +395,7 @@ That is one primitive type name, or a non-empty vector of distinct
 ones, the form `json-encode' writes as a JSON array."
   (let ((name-p
          (lambda (name)
-           (and (stringp name)
-                (member name mcp-server-lib--schema-types)))))
+           (and (stringp name) (member name mcp-server-lib--schema-types)))))
     (if (vectorp type)
         (let ((names (append type nil)))
           (and names
@@ -436,8 +421,7 @@ string type."
          ;; apostrophes to fancy quotes, preserving exact documentation text
          (docstring (documentation func t))
          (param-descriptions
-          (mcp-server-lib--extract-param-descriptions
-           docstring arglist)))
+          (mcp-server-lib--extract-param-descriptions docstring arglist)))
       (if arglist
           ;; One or more arguments case
           (let ((properties '())
@@ -458,11 +442,9 @@ string type."
                     (when description
                       (setq property-schema
                             (cons
-                             `(description . ,description)
-                             property-schema)))
+                             `(description . ,description) property-schema)))
                     ;; Add to properties with original parameter name
-                    (push
-                     (cons param-name property-schema) properties)
+                    (push (cons param-name property-schema) properties)
                     ;; Add to required list only if before &optional
                     (unless seen-optional
                       (push param-name required))))))
@@ -560,8 +542,7 @@ PLIST is not modified.  Order of remaining entries is preserved."
         (setq plist (cddr plist))))
     (nreverse result)))
 
-(defun mcp-server-lib--validate-property-keys
-    (properties allowed entity)
+(defun mcp-server-lib--validate-property-keys (properties allowed entity)
   "Signal an error if PROPERTIES contain a key outside ALLOWED.
 ENTITY is a string prefix used in the error message (e.g. \"Tool spec\"
 or \"Server registration\").  PROPERTIES must be a proper, even-length
@@ -584,8 +565,7 @@ re-added without removing the old one)."
         (push key seen))
       (setq p (cddr p)))))
 
-(defun mcp-server-lib--respond-with-result
-    (request-context result-data)
+(defun mcp-server-lib--respond-with-result (request-context result-data)
   "Send RESULT-DATA as response to the client through REQUEST-CONTEXT.
 
 Arguments:
@@ -642,8 +622,7 @@ Returns a JSON-RPC error response string for internal errors."
    mcp-server-lib-jsonrpc-error-internal
    (format "Internal error: %s" (error-message-string err))))
 
-(defun mcp-server-lib--validate-and-dispatch-request
-    (request server-id)
+(defun mcp-server-lib--validate-and-dispatch-request (request server-id)
   "Process a JSON-RPC REQUEST object and validate JSON-RPC 2.0 compliance.
 
 REQUEST is a parsed JSON object (alist) containing the JSON-RPC request fields.
@@ -692,8 +671,7 @@ Returns a JSON-RPC formatted response string, or nil for notifications."
 
      ;; Process valid request
      (t
-      (mcp-server-lib--dispatch-jsonrpc-method
-       id method params server-id)))))
+      (mcp-server-lib--dispatch-jsonrpc-method id method params server-id)))))
 
 ;;; Internal Tool helpers
 
@@ -746,9 +724,7 @@ bad input; in that case nothing has been mutated."
         ;; Always include :read-only if it was specified, even if nil
         (when (plist-member properties :read-only)
           (setq entry
-                (plist-put
-                 entry
-                 :read-only (plist-get properties :read-only))))
+                (plist-put entry :read-only (plist-get properties :read-only))))
         (cons id entry)))))
 
 (defun mcp-server-lib--apply-tool-entry (id entry server-id)
@@ -758,7 +734,8 @@ ENTRY must be a tool plist produced by
 under SERVER-ID, increments its reference count and ENTRY is
 discarded.  Otherwise inserts ENTRY fresh."
   (mcp-server-lib--register-or-bump
-   id entry (mcp-server-lib--get-server-tools server-id)))
+   id entry
+   (mcp-server-lib--get-server-tools server-id)))
 
 ;;; Internal Resource helpers
 
@@ -773,24 +750,20 @@ under URI.  For template URIs (containing `{var}'), ENTRY includes the
 parsed-template structure under `:parsed'.  Signals an error on bad
 input; in that case nothing has been mutated."
   (unless (and (consp spec) (consp (cdr spec)))
-    (error
-     "Resource spec must be a list of (URI HANDLER . PROPERTIES)"))
+    (error "Resource spec must be a list of (URI HANDLER . PROPERTIES)"))
   (let ((uri (car spec))
         (handler (cadr spec))
         (properties (cddr spec)))
     (unless (stringp uri)
       (error "Resource URI must be a string"))
     (unless (string-match-p mcp-server-lib--uri-with-scheme-regex uri)
-      (error "Resource URI must have format 'scheme://path': '%s'"
-             uri))
-    (when (and (string-match-p "}" uri)
-               (not (string-match-p "{" uri)))
+      (error "Resource URI must have format 'scheme://path': '%s'" uri))
+    (when (and (string-match-p "}" uri) (not (string-match-p "{" uri)))
       (error "Unmatched '}' in resource URI: %s" uri))
     (unless (functionp handler)
       (error "Resource registration requires handler function"))
     (mcp-server-lib--validate-property-keys
-     properties
-     '(:name :description :mime-type) "Resource spec")
+     properties '(:name :description :mime-type) "Resource spec")
     (let ((name (plist-get properties :name))
           (description (plist-get properties :description))
           (mime-type (plist-get properties :mime-type)))
@@ -868,8 +841,7 @@ Supports RFC 6570 simple variables {var} and reserved expansion {+var}."
             ;; Find variable end (guaranteed to exist due to balance check)
             (let* ((var-end (string-match "}" template var-start))
                    ;; Extract variable content
-                   (var-content
-                    (substring template (1+ var-start) var-end))
+                   (var-content (substring template (1+ var-start) var-end))
                    (reserved
                     (and (> (length var-content) 0)
                          (eq (aref var-content 0) ?+)))
@@ -880,23 +852,18 @@ Supports RFC 6570 simple variables {var} and reserved expansion {+var}."
               ;; Validate variable name
               ;; RFC 6570: Variable names must start with ALPHA / "_"
               ;; and contain only ALPHA / DIGIT / "_" / pct-encoded
-              (unless (string-match-p
-                       "\\`[A-Za-z_][A-Za-z0-9_]*\\'" var-name)
-                (error
-                 "Invalid variable name '%s' in resource template: %s"
-                 var-name template))
+              (unless (string-match-p "\\`[A-Za-z_][A-Za-z0-9_]*\\'" var-name)
+                (error "Invalid variable name '%s' in resource template: %s"
+                       var-name
+                       template))
               ;; Add variable segment
-              (push (list
-                     :type 'variable
-                     :name var-name
-                     :reserved reserved)
+              (push (list :type 'variable :name var-name :reserved reserved)
                     segments)
               (push var-name variables)
               (setq pos (1+ var-end))))
         ;; No more variables, add remaining literal
         (when (< pos len)
-          (push (list :type 'literal :value (substring template pos))
-                segments))
+          (push (list :type 'literal :value (substring template pos)) segments))
         (setq pos len)))
     ;; Return parsed structure
     (list
@@ -928,13 +895,9 @@ Returns:
                (scheme-len (+ scheme-end 3)))
           (unless (and (>= (length uri-part) val-len)
                        (>= val-len scheme-len)
-                       (let ((val-scheme
-                              (substring value 0 scheme-len))
-                             (uri-scheme
-                              (substring uri-part 0 scheme-len)))
-                         (string=
-                          (downcase val-scheme)
-                          (downcase uri-scheme)))
+                       (let ((val-scheme (substring value 0 scheme-len))
+                             (uri-scheme (substring uri-part 0 scheme-len)))
+                         (string= (downcase val-scheme) (downcase uri-scheme)))
                        (string=
                         (substring value scheme-len)
                         (substring uri-part scheme-len)))
@@ -951,9 +914,7 @@ Returns:
             (let* ((value (plist-get segment :value))
                    (val-len (length value)))
               (unless (and (<= (+ pos val-len) uri-len)
-                           (string=
-                            value
-                            (substring uri pos (+ pos val-len))))
+                           (string= value (substring uri pos (+ pos val-len))))
                 (throw 'no-match nil))
               (setq pos (+ pos val-len))))
            ;; Variable segment - capture value
@@ -966,19 +927,15 @@ Returns:
                       (nth (1+ segment-index) segments)))
                    (delimiter
                     (when (and next-segment
-                               (eq
-                                'literal
-                                (plist-get next-segment :type)))
+                               (eq 'literal (plist-get next-segment :type)))
                       (plist-get next-segment :value))))
               (if delimiter
                   ;; Variable followed by literal - match until delimiter
                   (let ((end-pos
-                         (string-match (regexp-quote delimiter) uri
-                                       pos)))
+                         (string-match (regexp-quote delimiter) uri pos)))
                     (unless end-pos
                       (throw 'no-match nil))
-                    (push (cons var-name (substring uri pos end-pos))
-                          params)
+                    (push (cons var-name (substring uri pos end-pos)) params)
                     (setq pos end-pos))
                 ;; Variable at end - consume rest
                 (push (cons var-name (substring uri pos)) params)
@@ -991,7 +948,7 @@ Returns:
           'match-no-params)))))
 
 (defun mcp-server-lib--find-matching-template (uri templates-table)
-  "Find a resource template that matches URI in TEMPLATES-TABLE.
+  "Find a resource template matching URI in TEMPLATES-TABLE.
 TEMPLATES-TABLE is required and can be nil.
 Returns cons of (template . params) or nil if no match found."
   (when templates-table
@@ -999,8 +956,7 @@ Returns cons of (template . params) or nil if no match found."
       (maphash
        (lambda (_template-pattern template-data)
          (let* ((parsed (plist-get template-data :parsed))
-                (match-result
-                 (mcp-server-lib--match-uri-template uri parsed)))
+                (match-result (mcp-server-lib--match-uri-template uri parsed)))
            ;; match-result is nil for no match, 'match-no-params or alist
            (when match-result
              (throw 'found
@@ -1045,23 +1001,21 @@ METHOD-METRICS is used to track errors."
      (mcp-server-lib--jsonrpc-error
       id mcp-server-lib-jsonrpc-error-internal
       (format "Error reading resource %s: %s"
-              uri (error-message-string err))))))
+              uri
+              (error-message-string err))))))
 
 (defun mcp-server-lib--handle-resources-read
     (id params method-metrics server-id)
   "Handle resources/read request with ID and PARAMS for SERVER-ID.
 METHOD-METRICS is used to track errors for this method."
   (let* ((uri (alist-get 'uri params))
-         (resources-table
-          (gethash server-id mcp-server-lib--resources))
+         (resources-table (gethash server-id mcp-server-lib--resources))
          (templates-table
           (gethash server-id mcp-server-lib--resource-templates))
-         (resource
-          (and resources-table (gethash uri resources-table)))
+         (resource (and resources-table (gethash uri resources-table)))
          (template-match
           (unless resource
-            (mcp-server-lib--find-matching-template
-             uri templates-table))))
+            (mcp-server-lib--find-matching-template uri templates-table))))
     (cond
      ;; Direct resource found
      (resource
@@ -1080,8 +1034,7 @@ METHOD-METRICS is used to track errors for this method."
        mcp-server-lib-jsonrpc-error-invalid-params
        (format "Resource not found: %s" uri))))))
 
-(defun mcp-server-lib--dispatch-jsonrpc-method
-    (id method params server-id)
+(defun mcp-server-lib--dispatch-jsonrpc-method (id method params server-id)
   "Dispatch a JSON-RPC request to the appropriate handler for SERVER-ID.
 ID is the JSON-RPC request ID to use in response.
 METHOD is the JSON-RPC method name to dispatch.
@@ -1108,8 +1061,7 @@ Returns a JSON-RPC response string for the request."
       (mcp-server-lib--handle-resources-read
        id params method-metrics server-id))
      ((equal method "tools/call")
-      (mcp-server-lib--handle-tools-call
-       id params method-metrics server-id))
+      (mcp-server-lib--handle-tools-call id params method-metrics server-id))
      (t
       (mcp-server-lib--jsonrpc-error
        id
@@ -1129,8 +1081,7 @@ This implements the MCP initialize handshake, which negotiates protocol
 version and capabilities between the client and server."
   (let ((capabilities (make-hash-table))
         (server-record (gethash server-id mcp-server-lib--servers)))
-    (when (mcp-server-lib--server-has-entries-p
-           server-id mcp-server-lib--tools)
+    (when (mcp-server-lib--server-has-entries-p server-id mcp-server-lib--tools)
       (puthash 'tools (make-hash-table) capabilities))
     (when (or (mcp-server-lib--server-has-entries-p
                server-id mcp-server-lib--resources)
@@ -1167,15 +1118,13 @@ to the initialize request.")
   "Handle tools/list request with ID for SERVER-ID.
 Returns a list of all registered tools with their metadata."
   (let ((tool-list (vector)))
-    (when-let* ((tools-table
-                 (gethash server-id mcp-server-lib--tools)))
+    (when-let* ((tools-table (gethash server-id mcp-server-lib--tools)))
       (maphash
        (lambda (tool-id tool)
          (let* ((tool-description (plist-get tool :description))
                 (tool-title (plist-get tool :title))
                 (tool-read-only (plist-get tool :read-only))
-                (tool-schema
-                 (or (plist-get tool :schema) '((type . "object"))))
+                (tool-schema (or (plist-get tool :schema) '((type . "object"))))
                 (tool-entry
                  `((name . ,tool-id)
                    (description . ,tool-description)
@@ -1195,8 +1144,7 @@ Returns a list of all registered tools with their metadata."
            ;; Add annotations to tool entry if any exist
            (when annotations
              (setq tool-entry
-                   (append
-                    tool-entry `((annotations . ,annotations)))))
+                   (append tool-entry `((annotations . ,annotations)))))
            (setq tool-list (vconcat tool-list (vector tool-entry)))))
        tools-table))
     (mcp-server-lib--jsonrpc-response id `((tools . ,tool-list)))))
@@ -1214,16 +1162,14 @@ IS-TEMPLATE indicates whether this is a template resource."
           (if is-template
               'uriTemplate
             'uri))
-         (base-entry
-          `((,uri-field . ,uri-or-template) (name . ,name))))
+         (base-entry `((,uri-field . ,uri-or-template) (name . ,name))))
     (mcp-server-lib--append-optional-fields base-entry
                                             'description
                                             description
                                             'mimeType
                                             mime-type)))
 
-(defun mcp-server-lib--collect-resources-from-hash
-    (hash-table is-template)
+(defun mcp-server-lib--collect-resources-from-hash (hash-table is-template)
   "Collect resource entries from HASH-TABLE.
 IS-TEMPLATE indicates whether these are template resources.
 Returns a vector of resource entries."
@@ -1242,15 +1188,12 @@ Returns a vector of resource entries."
 (defun mcp-server-lib--handle-resources-list (id server-id)
   "Handle resources/list request with ID for SERVER-ID.
 Returns a list of all registered resources with their metadata."
-  (let* ((resources-table
-          (gethash server-id mcp-server-lib--resources))
+  (let* ((resources-table (gethash server-id mcp-server-lib--resources))
          (resource-list
           (if resources-table
-              (mcp-server-lib--collect-resources-from-hash
-               resources-table nil)
+              (mcp-server-lib--collect-resources-from-hash resources-table nil)
             (vector))))
-    (mcp-server-lib--jsonrpc-response
-     id `((resources . ,resource-list)))))
+    (mcp-server-lib--jsonrpc-response id `((resources . ,resource-list)))))
 
 (defun mcp-server-lib--handle-resources-templates-list (id server-id)
   "Handle resources/templates/list request with ID for SERVER-ID.
@@ -1259,14 +1202,12 @@ Returns a list of all registered resource templates."
           (gethash server-id mcp-server-lib--resource-templates))
          (template-list
           (if templates-table
-              (mcp-server-lib--collect-resources-from-hash
-               templates-table t)
+              (mcp-server-lib--collect-resources-from-hash templates-table t)
             (vector))))
     (mcp-server-lib--jsonrpc-response
      id `((resourceTemplates . ,template-list)))))
 
-(defun mcp-server-lib--handle-tools-call
-    (id params method-metrics server-id)
+(defun mcp-server-lib--handle-tools-call (id params method-metrics server-id)
   "Handle tools/call request with ID and PARAMS for SERVER-ID.
 METHOD-METRICS is used to track errors for this method."
   (let* ((tool-name (alist-get 'name params))
@@ -1303,8 +1244,7 @@ METHOD-METRICS is used to track errors for this method."
                             (push (intern param-name) expected-params)
                             ;; Add to required only if before &optional
                             (unless seen-optional
-                              (push (intern param-name)
-                                    required-params)))))
+                              (push (intern param-name) required-params)))))
                       ;; Collect provided parameter names
                       (dolist (arg tool-args)
                         (push (car arg) provided-params))
@@ -1313,9 +1253,8 @@ METHOD-METRICS is used to track errors for this method."
                         (unless (memq required provided-params)
                           (signal 'mcp-server-lib-invalid-params
                                   (list
-                                   (format
-                                    "Missing required parameter: %s"
-                                    required)))))
+                                   (format "Missing required parameter: %s"
+                                           required)))))
                       ;; Check for unexpected parameters
                       (dolist (provided provided-params)
                         (unless (memq provided expected-params)
@@ -1328,8 +1267,7 @@ METHOD-METRICS is used to track errors for this method."
                         (let ((param-name (symbol-name param)))
                           (unless (string= param-name "&optional")
                             (let ((value
-                                   (alist-get
-                                    (intern param-name) tool-args)))
+                                   (alist-get (intern param-name) tool-args)))
                               (push value arg-values)))))
                       (apply handler (nreverse arg-values))))
                    ;; Ensure result is string or nil, error on other types
@@ -1350,20 +1288,16 @@ METHOD-METRICS is used to track errors for this method."
                    (formatted-result
                     `((content
                        .
-                       ,(vector
-                         `((type . "text") (text . ,result-text))))
+                       ,(vector `((type . "text") (text . ,result-text))))
                       (isError . :json-false))))
                 (mcp-server-lib-metrics--track-tool-call tool-name)
-                (mcp-server-lib--respond-with-result
-                 context formatted-result))
+                (mcp-server-lib--respond-with-result context formatted-result))
             ;; Handle invalid parameter errors
             (mcp-server-lib-invalid-params
              (mcp-server-lib-metrics--track-tool-call tool-name t)
              (cl-incf (mcp-server-lib-metrics-errors method-metrics))
              (mcp-server-lib--jsonrpc-error
-              id
-              mcp-server-lib-jsonrpc-error-invalid-params
-              (cadr err)))
+              id mcp-server-lib-jsonrpc-error-invalid-params (cadr err)))
             ;; Handle tool-specific errors thrown with
             ;; mcp-server-lib-tool-throw
             (mcp-server-lib-tool-error
@@ -1372,11 +1306,9 @@ METHOD-METRICS is used to track errors for this method."
              (let ((formatted-error
                     `((content
                        .
-                       ,(vector
-                         `((type . "text") (text . ,(cadr err)))))
+                       ,(vector `((type . "text") (text . ,(cadr err)))))
                       (isError . t))))
-               (mcp-server-lib--respond-with-result
-                context formatted-error)))
+               (mcp-server-lib--respond-with-result context formatted-error)))
             ;; Keep existing handling for all other errors
             (error
              (mcp-server-lib-metrics--track-tool-call tool-name t)
@@ -1424,9 +1356,9 @@ See also: `mcp-server-lib-process-jsonrpc-parsed'"
        ;; If JSON parsing fails, create a parse error response
        (setq response
              (mcp-server-lib--jsonrpc-error
-              nil mcp-server-lib-jsonrpc-error-parse
-              (format "Parse error: %s"
-                      (error-message-string json-err))))))
+              nil
+              mcp-server-lib-jsonrpc-error-parse
+              (format "Parse error: %s" (error-message-string json-err))))))
     ;; Step 2: Process the request if JSON parsing succeeded
     (unless response
       (condition-case err
@@ -1446,8 +1378,7 @@ See also: `mcp-server-lib-process-jsonrpc-parsed'"
 REQUEST should be a JSON string containing a valid JSON-RPC 2.0 request.
 
 Call `mcp-server-lib-process-jsonrpc' and return its result as a parsed alist."
-  (json-read-from-string
-   (mcp-server-lib-process-jsonrpc request server-id)))
+  (json-read-from-string (mcp-server-lib-process-jsonrpc request server-id)))
 
 ;;; API - Server
 
@@ -1491,7 +1422,7 @@ PROPERTIES is a plist that may include:
                  URIs containing `{var}' are registered as templates.
                  Specs must not include :server-id.
 
-Unknown top-level property keys signal an error at registration time.
+Unknown keys in the server property list signal an error at registration time.
 
 Performs validate-then-apply: every spec is checked before any state
 is mutated.  If validation fails, no state changes.
@@ -1555,8 +1486,7 @@ See also: `mcp-server-lib-unregister-server'."
          (resources (plist-get properties :resources))
          (id (or id-arg "default"))
          (name (or name-arg id))
-         (version
-          (or version-arg mcp-server-lib-default-server-version))
+         (version (or version-arg mcp-server-lib-default-server-version))
          tool-entries
          seen-tool-ids
          resource-entries
@@ -1572,14 +1502,11 @@ See also: `mcp-server-lib-unregister-server'."
     (when (and version-arg (not (stringp version-arg)))
       (error "Server registration requires :version to be a string"))
     (when (and instructions (not (stringp instructions)))
-      (error
-       "Server registration requires :instructions to be a string"))
+      (error "Server registration requires :instructions to be a string"))
     (unless (proper-list-p tools)
-      (error
-       "Server registration requires :tools to be a proper list"))
+      (error "Server registration requires :tools to be a proper list"))
     (unless (proper-list-p resources)
-      (error
-       "Server registration requires :resources to be a proper list"))
+      (error "Server registration requires :resources to be a proper list"))
     (dolist (tool tools)
       (let* ((built (mcp-server-lib--build-tool-entry tool))
              (tool-id (car built)))
@@ -1615,8 +1542,7 @@ See also: `mcp-server-lib-unregister-server'."
     (dolist (built tool-entries)
       (mcp-server-lib--apply-tool-entry (car built) (cdr built) id))
     (dolist (built resource-entries)
-      (mcp-server-lib--apply-resource-entry
-       (car built) (cdr built) id))
+      (mcp-server-lib--apply-resource-entry (car built) (cdr built) id))
     nil))
 
 ;;; API - Bulk unregister
@@ -1670,14 +1596,11 @@ Example:
     (mcp-server-lib-unregister-server \"my-server\"))
 
 See also: `mcp-server-lib-register-server'."
-  (mcp-server-lib--bulk-unregister-table
-   server-id mcp-server-lib--tools)
-  (mcp-server-lib--bulk-unregister-table
-   server-id mcp-server-lib--resources)
+  (mcp-server-lib--bulk-unregister-table server-id mcp-server-lib--tools)
+  (mcp-server-lib--bulk-unregister-table server-id mcp-server-lib--resources)
   (mcp-server-lib--bulk-unregister-table
    server-id mcp-server-lib--resource-templates)
-  (mcp-server-lib--ref-counted-unregister
-   server-id mcp-server-lib--servers)
+  (mcp-server-lib--ref-counted-unregister server-id mcp-server-lib--servers)
   nil)
 
 (defun mcp-server-lib-server-registered-p (server-id)
@@ -1759,12 +1682,9 @@ will be caught by the resource handler infrastructure."
   "Create a tools/list JSON-RPC request with optional ID.
 If ID is not provided, it defaults to 1."
   (json-encode
-   `(("jsonrpc" . "2.0")
-     ("method" . "tools/list")
-     ("id" . ,(or id 1)))))
+   `(("jsonrpc" . "2.0") ("method" . "tools/list") ("id" . ,(or id 1)))))
 
-(defun mcp-server-lib-create-tools-call-request
-    (tool-name &optional id args)
+(defun mcp-server-lib-create-tools-call-request (tool-name &optional id args)
   "Create a tools/call JSON-RPC request for TOOL-NAME.
 Optional ID and ARGS are also supported.
 TOOL-NAME is the registered identifier of the tool to call.
@@ -1776,20 +1696,17 @@ Example:
    \"list-files\" 42 \\='((\"path\" . \"/tmp\")))"
   (json-encode
    `(("jsonrpc" . "2.0")
-     ("method" . "tools/call") ("id" . ,(or id 1))
-     ("params" .
-      (("name" . ,tool-name) ("arguments" . ,(or args '())))))))
+     ("method" . "tools/call")
+     ("id" . ,(or id 1))
+     ("params" . (("name" . ,tool-name) ("arguments" . ,(or args '())))))))
 
 (defun mcp-server-lib-create-resources-list-request (&optional id)
   "Create a resources/list JSON-RPC request with optional ID.
 If ID is not provided, it defaults to 1."
   (json-encode
-   `(("jsonrpc" . "2.0")
-     ("method" . "resources/list")
-     ("id" . ,(or id 1)))))
+   `(("jsonrpc" . "2.0") ("method" . "resources/list") ("id" . ,(or id 1)))))
 
-(defun mcp-server-lib-create-resources-templates-list-request
-    (&optional id)
+(defun mcp-server-lib-create-resources-templates-list-request (&optional id)
   "Create a resources/templates/list JSON-RPC request with optional ID.
 If ID is not provided, it defaults to 1."
   (json-encode
@@ -1815,8 +1732,7 @@ Example:
 
 ;;; API - Tools (obsolete)
 
-(defun mcp-server-lib--obsolete-register-server-id
-    (properties allowed kind)
+(defun mcp-server-lib--obsolete-register-server-id (properties allowed kind)
   "Validate PROPERTIES of an obsolete registration and return the server ID.
 ALLOWED is the list of permitted property keys.  KIND is a capitalized
 noun naming the spec (\"Tool\" or \"Resource\") used to build the
@@ -1828,8 +1744,7 @@ present but not a string.  Return the `:server-id' value, defaulting to
    properties allowed (concat kind " spec"))
   (let ((sid (plist-get properties :server-id)))
     (when (and sid (not (stringp sid)))
-      (error "%s registration requires :server-id to be a string"
-             kind)))
+      (error "%s registration requires :server-id to be a string" kind)))
   (or (plist-get properties :server-id) "default"))
 
 (defun mcp-server-lib-register-tool (handler &rest properties)
@@ -1890,21 +1805,14 @@ See also: `mcp-server-lib-register-server'"
   ;; See `mcp-server-lib--servers' docstring for why this is untouched.
   (let* ((server-id
           (mcp-server-lib--obsolete-register-server-id
-           properties
-           '(:id :description :title :read-only :server-id)
-           "Tool"))
+           properties '(:id :description :title :read-only :server-id) "Tool"))
          (spec
-          (cons
-           handler
-           (mcp-server-lib--plist-remove properties :server-id)))
+          (cons handler (mcp-server-lib--plist-remove properties :server-id)))
          (built (mcp-server-lib--build-tool-entry spec)))
-    (mcp-server-lib--apply-tool-entry
-     (car built) (cdr built) server-id)))
+    (mcp-server-lib--apply-tool-entry (car built) (cdr built) server-id)))
 
 (make-obsolete
- 'mcp-server-lib-register-tool
- 'mcp-server-lib-register-server
- "0.3.0")
+ 'mcp-server-lib-register-tool 'mcp-server-lib-register-server "0.3.0")
 
 (defun mcp-server-lib-unregister-tool (tool-id &optional server-id)
   "Unregister a tool with ID TOOL-ID from the MCP server with SERVER-ID.
@@ -1926,14 +1834,11 @@ tool exists.
 See also: `mcp-server-lib-register-server',
 `mcp-server-lib-unregister-server'."
   (when-let* ((tools-table
-               (gethash
-                (or server-id "default") mcp-server-lib--tools)))
+               (gethash (or server-id "default") mcp-server-lib--tools)))
     (mcp-server-lib--ref-counted-unregister tool-id tools-table)))
 
 (make-obsolete
- 'mcp-server-lib-unregister-tool
- 'mcp-server-lib-unregister-server
- "0.3.0")
+ 'mcp-server-lib-unregister-tool 'mcp-server-lib-unregister-server "0.3.0")
 
 ;;; API - Resources (obsolete)
 
@@ -1989,23 +1894,16 @@ See also: `mcp-server-lib-register-tool',
   ;; `mcp-server-lib--servers' docstring for the rationale.
   (let* ((server-id
           (mcp-server-lib--obsolete-register-server-id
-           properties
-           '(:name :description :mime-type :server-id)
-           "Resource"))
+           properties '(:name :description :mime-type :server-id) "Resource"))
          (spec
           (cons
            uri
-           (cons
-            handler
-            (mcp-server-lib--plist-remove properties :server-id))))
+           (cons handler (mcp-server-lib--plist-remove properties :server-id))))
          (built (mcp-server-lib--build-resource-entry spec)))
-    (mcp-server-lib--apply-resource-entry
-     (car built) (cdr built) server-id)))
+    (mcp-server-lib--apply-resource-entry (car built) (cdr built) server-id)))
 
 (make-obsolete
- 'mcp-server-lib-register-resource
- 'mcp-server-lib-register-server
- "0.3.0")
+ 'mcp-server-lib-register-resource 'mcp-server-lib-register-server "0.3.0")
 
 (defun mcp-server-lib-unregister-resource (uri &optional server-id)
   "Unregister a resource by its URI.
@@ -2029,19 +1927,14 @@ See also: `mcp-server-lib-register-server',
     ;; Check if this is a template by looking for unescaped {
     (if (string-match-p "{" uri)
         (when-let* ((templates-table
-                     (gethash
-                      server-id mcp-server-lib--resource-templates)))
-          (mcp-server-lib--ref-counted-unregister
-           uri templates-table))
+                     (gethash server-id mcp-server-lib--resource-templates)))
+          (mcp-server-lib--ref-counted-unregister uri templates-table))
       (when-let* ((resources-table
                    (gethash server-id mcp-server-lib--resources)))
-        (mcp-server-lib--ref-counted-unregister
-         uri resources-table)))))
+        (mcp-server-lib--ref-counted-unregister uri resources-table)))))
 
 (make-obsolete
- 'mcp-server-lib-unregister-resource
- 'mcp-server-lib-unregister-server
- "0.3.0")
+ 'mcp-server-lib-unregister-resource 'mcp-server-lib-unregister-server "0.3.0")
 
 (provide 'mcp-server-lib)
 ;;; mcp-server-lib.el ends here

@@ -87,8 +87,7 @@ Signals test failure if response structure is invalid."
           ;; Return the text content
           text)))))
 
-(defmacro mcp-server-lib-ert-with-metrics-tracking
-    (metrics-specs &rest body)
+(defmacro mcp-server-lib-ert-with-metrics-tracking (metrics-specs &rest body)
   "Execute BODY and verify metrics changed as expected.
 METRICS-SPECS is a list of (METRICS-KEY EXPECTED-CALLS EXPECTED-ERRORS) lists.
 Returns the result of the last form in BODY.
@@ -120,17 +119,13 @@ Example:
              (calls-var (gensym "calls"))
              (errors-var (gensym "errors")))
         ;; Add before bindings
-        (push `(,metrics-var (mcp-server-lib-metrics-get ,key))
+        (push `(,metrics-var (mcp-server-lib-metrics-get ,key)) before-bindings)
+        (push `(,calls-var (mcp-server-lib-metrics-calls ,metrics-var))
               before-bindings)
-        (push `(,calls-var
-                (mcp-server-lib-metrics-calls ,metrics-var))
-              before-bindings)
-        (push `(,errors-var
-                (mcp-server-lib-metrics-errors ,metrics-var))
+        (push `(,errors-var (mcp-server-lib-metrics-errors ,metrics-var))
               before-bindings)
         ;; Add after checks
-        (push `(let ((metrics-after
-                      (mcp-server-lib-metrics-get ,key)))
+        (push `(let ((metrics-after (mcp-server-lib-metrics-get ,key)))
                  (should
                   (= (+ ,calls-var ,expected-calls)
                      (mcp-server-lib-metrics-calls metrics-after)))
@@ -201,8 +196,7 @@ Example:
     (let ((resp-obj
            (mcp-server-lib-process-jsonrpc-parsed
             request mcp-server-lib-ert-server-id)))
-      (mcp-server-lib-ert--validate-jsonrpc-response
-       resp-obj 'result))))
+      (mcp-server-lib-ert--validate-jsonrpc-response resp-obj 'result))))
 
 (defun mcp-server-lib-ert--get-initialize-result ()
   "Send an MCP \\='initialize request and return its result.
@@ -219,16 +213,15 @@ Returns the result field from the initialize response."
        (("protocolVersion" . ,mcp-server-lib-protocol-version)
         ("capabilities" . ,(make-hash-table))))))))
 
-(cl-defun
- mcp-server-lib-ert-assert-initialize-result
- (init-result
-  tools
-  resources
-  &key
-  instructions
-  (name mcp-server-lib-ert-server-id)
-  (version mcp-server-lib-ert-default-version))
- "Assert the structure of an initialize result.
+(cl-defun mcp-server-lib-ert-assert-initialize-result
+    (init-result
+     tools
+     resources
+     &key
+     instructions
+     (name mcp-server-lib-ert-server-id)
+     (version mcp-server-lib-ert-default-version))
+  "Assert the structure of an initialize result.
 INIT-RESULT is the result from an initialize request.
 TOOLS is a boolean indicating if tools capability is expected.
 RESOURCES is a boolean indicating if resources capability is expected.
@@ -247,38 +240,36 @@ This function validates:
 - Server info contains the expected server name and version
 - Capabilities match the expected state for tools and resources
 - The `instructions' field per :instructions"
- (cl-check-type instructions (or null string))
- (let ((protocol-version (alist-get 'protocolVersion init-result))
-       (capabilities (alist-get 'capabilities init-result))
-       (server-info (alist-get 'serverInfo init-result)))
-   (should (string= mcp-server-lib-protocol-version protocol-version))
-   (should (string= name (alist-get 'name server-info)))
-   (should (string= version (alist-get 'version server-info)))
-   ;; Verify capabilities match expectations
-   (when tools
-     (should (assoc 'tools capabilities))
-     ;; Empty objects {} in JSON are parsed as nil in Elisp
-     (should-not (alist-get 'tools capabilities)))
-   (when resources
-     (should (assoc 'resources capabilities))
-     (should-not (alist-get 'resources capabilities)))
-   ;; Verify exact count
-   (should
-    (= (+ (if tools
-              1
-            0)
-          (if resources
-              1
-            0))
-       (length capabilities)))
-   (cond
-    ((null instructions)
-     (should-not (assq 'instructions init-result)))
-    (t
-     (should (assq 'instructions init-result))
-     (should
-      (string=
-       instructions (alist-get 'instructions init-result)))))))
+  (cl-check-type instructions (or null string))
+  (let ((protocol-version (alist-get 'protocolVersion init-result))
+        (capabilities (alist-get 'capabilities init-result))
+        (server-info (alist-get 'serverInfo init-result)))
+    (should (string= mcp-server-lib-protocol-version protocol-version))
+    (should (string= name (alist-get 'name server-info)))
+    (should (string= version (alist-get 'version server-info)))
+    ;; Verify capabilities match expectations
+    (when tools
+      (should (assoc 'tools capabilities))
+      ;; Empty objects {} in JSON are parsed as nil in Elisp
+      (should-not (alist-get 'tools capabilities)))
+    (when resources
+      (should (assoc 'resources capabilities))
+      (should-not (alist-get 'resources capabilities)))
+    ;; Verify exact count
+    (should
+     (= (+ (if tools
+               1
+             0)
+           (if resources
+               1
+             0))
+        (length capabilities)))
+    (cond
+     ((null instructions)
+      (should-not (assq 'instructions init-result)))
+     (t
+      (should (assq 'instructions init-result))
+      (should (string= instructions (alist-get 'instructions init-result)))))))
 
 (defun mcp-server-lib-ert-get-resource-list ()
   "Get the successful response to a \\='resources/list request.
@@ -296,8 +287,7 @@ Example:
          (alist-get
           'resources
           (mcp-server-lib-ert-get-success-result
-           "resources/list"
-           (mcp-server-lib-create-resources-list-request)))))
+           "resources/list" (mcp-server-lib-create-resources-list-request)))))
     (should (arrayp result))
     result))
 
@@ -313,19 +303,17 @@ Example:
     (should (= 1 (length templates)))
     (should (string= \"org://{filename}\"
                      (alist-get \\='uriTemplate (aref templates 0)))))"
-  (let
-      ((result
-        (alist-get
-         'resourceTemplates
-         (mcp-server-lib-ert-get-success-result
-          "resources/templates/list"
-          (mcp-server-lib-create-resources-templates-list-request)))))
+  (let ((result
+         (alist-get
+          'resourceTemplates
+          (mcp-server-lib-ert-get-success-result
+           "resources/templates/list"
+           (mcp-server-lib-create-resources-templates-list-request)))))
     (should (arrayp result))
     result))
 
-(cl-defmacro
- mcp-server-lib-ert-with-server (&rest body)
- "Run BODY with MCP server active and initialized.
+(defmacro mcp-server-lib-ert-with-server (&rest body)
+  "Run BODY with MCP server active and initialized.
 Starts the server, sends initialize request, then runs BODY.
 
 BODY may begin with any of the following keyword/value pairs, in any
@@ -353,78 +341,77 @@ This macro:
 
 Unknown keywords at the head of BODY, or a trailing keyword without a
 following value, signal an error at macro-expansion time."
- (declare (indent defun) (debug t))
- (let (tools
-       resources
-       instructions
-       (name 'mcp-server-lib-ert-server-id)
-       (version 'mcp-server-lib-ert-default-version))
-   (while (and body (keywordp (car body)))
-     (unless (cdr body)
-       (error "Keyword %S has no value" (car body)))
-     (let ((key (car body))
-           (value (cadr body)))
-       (when (keywordp value)
-         (error "Keyword %S used as value for %S" value key))
-       (cond
-        ((eq key :tools)
-         (setq tools value))
-        ((eq key :resources)
-         (setq resources value))
-        ((eq key :instructions)
-         (setq instructions value))
-        ((eq key :name)
-         (setq name value))
-        ((eq key :version)
-         (setq version value))
-        (t
-         (error
-          "Unknown keyword %S; allowed: :tools, :resources, :instructions, :name, :version"
-          key)))
-       (setq body (cddr body))))
-   (let ((registered-here (gensym "registered-here")))
-     `(let
-          ((,registered-here
-            ;; A server must be registered for `initialize' to report a
-            ;; serverInfo name/version.  When the caller has not already
-            ;; registered one (e.g. via `mcp-server-lib-register-server'),
-            ;; register a minimal one here and tear it down afterwards.
-            (unless (mcp-server-lib-server-registered-p
-                     mcp-server-lib-ert-server-id)
-              (mcp-server-lib-register-server
-               :id mcp-server-lib-ert-server-id
-               :name ,name
-               :version ,version
-               :instructions ,instructions)
-              t)))
-        (unwind-protect
-            (progn
-              (mcp-server-lib-start)
-              (mcp-server-lib-ert-assert-initialize-result
-               (mcp-server-lib-ert--get-initialize-result)
-               ,tools
-               ,resources
-               :instructions ,instructions
-               :name ,name
-               :version ,version)
-              (should-not
-               (mcp-server-lib-process-jsonrpc
-                (json-encode
-                 '(("jsonrpc" . "2.0")
-                   ("method" . "notifications/initialized")))
-                mcp-server-lib-ert-server-id))
-              ,@body)
-          (mcp-server-lib-stop)
-          (when ,registered-here
-            (mcp-server-lib-unregister-server
-             mcp-server-lib-ert-server-id)))))))
+  (declare (indent defun) (debug t))
+  (let (tools
+        resources
+        instructions
+        (name 'mcp-server-lib-ert-server-id)
+        (version 'mcp-server-lib-ert-default-version))
+    (while (and body (keywordp (car body)))
+      (unless (cdr body)
+        (error "Keyword %S has no value" (car body)))
+      (let ((key (car body))
+            (value (cadr body)))
+        (when (keywordp value)
+          (error "Keyword %S used as value for %S" value key))
+        (cond
+         ((eq key :tools)
+          (setq tools value))
+         ((eq key :resources)
+          (setq resources value))
+         ((eq key :instructions)
+          (setq instructions value))
+         ((eq key :name)
+          (setq name value))
+         ((eq key :version)
+          (setq version value))
+         (t
+          (error (concat
+                  "Unknown keyword %S; allowed: :tools, :resources, "
+                  ":instructions, :name, :version")
+                 key)))
+        (setq body (cddr body))))
+    (let ((registered-here (gensym "registered-here")))
+      `(let ((,registered-here
+              ;; A server must be registered for `initialize' to report a
+              ;; serverInfo name/version.  When the caller has not already
+              ;; registered one (e.g. via `mcp-server-lib-register-server'),
+              ;; register a minimal one here and tear it down afterwards.
+              (unless (mcp-server-lib-server-registered-p
+                       mcp-server-lib-ert-server-id)
+                (mcp-server-lib-register-server
+                 :id mcp-server-lib-ert-server-id
+                 :name ,name
+                 :version ,version
+                 :instructions ,instructions)
+                t)))
+         (unwind-protect
+             (progn
+               (mcp-server-lib-start)
+               (mcp-server-lib-ert-assert-initialize-result
+                (mcp-server-lib-ert--get-initialize-result)
+                ,tools
+                ,resources
+                :instructions ,instructions
+                :name ,name
+                :version ,version)
+               (should-not
+                (mcp-server-lib-process-jsonrpc
+                 (json-encode
+                  '(("jsonrpc" . "2.0")
+                    ("method" . "notifications/initialized")))
+                 mcp-server-lib-ert-server-id))
+               ,@body)
+           (mcp-server-lib-stop)
+           (when ,registered-here
+             (mcp-server-lib-unregister-server
+              mcp-server-lib-ert-server-id)))))))
 
 (defun mcp-server-lib-ert-check-error-object
     (response expected-code expected-message)
   "Check that RESPONSE has error with EXPECTED-CODE and EXPECTED-MESSAGE."
   (let ((error-obj
-         (mcp-server-lib-ert--validate-jsonrpc-response
-          response 'error)))
+         (mcp-server-lib-ert--validate-jsonrpc-response response 'error)))
     (should (equal expected-code (alist-get 'code error-obj)))
     (should (equal expected-message (alist-get 'message error-obj)))))
 
@@ -466,9 +453,7 @@ EXPECTED-FIELDS is an alist of (field . value) pairs to verify in the content."
           ;; Verify each expected field exists and has correct value
           (dolist (field expected-fields)
             (should (member (car field) content-keys))
-            (should
-             (equal
-              (alist-get (car field) content) (cdr field)))))))))
+            (should (equal (alist-get (car field) content) (cdr field)))))))))
 
 (defun mcp-server-lib-ert-call-tool (tool-name params)
   "Call TOOL-NAME with PARAMS and return the text content string.
@@ -486,8 +471,7 @@ Returns:
     (mcp-server-lib-ert-with-metrics-tracking (("tools/call" 1 0)
                                                (tool-metrics-key 1 0))
       (let* ((request
-              (mcp-server-lib-create-tools-call-request
-               tool-name nil params))
+              (mcp-server-lib-create-tools-call-request tool-name nil params))
              (response
               (mcp-server-lib-process-jsonrpc-parsed
                request mcp-server-lib-ert-server-id)))
@@ -502,8 +486,7 @@ Returns parsed JSON on success, signals `mcp-server-lib-tool-error' on failure.
 This function validates the response structure and handles the standard
 MCP tool response format with isError flag and content array."
   (let* ((mcp-result
-          (mcp-server-lib-ert--validate-jsonrpc-response
-           response 'result))
+          (mcp-server-lib-ert--validate-jsonrpc-response response 'result))
          (is-error (eq (alist-get 'isError mcp-result) t))
          (result-text
           (mcp-server-lib-ert-check-text-response response is-error)))

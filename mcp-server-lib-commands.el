@@ -82,8 +82,7 @@ See also: `mcp-server-lib-start'"
   "Return the path to emacs-mcp-stdio.sh in the package directory.
 Returns nil if not found."
   (let* ((library-path (locate-library "mcp-server-lib"))
-         (package-dir
-          (and library-path (file-name-directory library-path)))
+         (package-dir (and library-path (file-name-directory library-path)))
          (script-path
           (and package-dir
                (expand-file-name "emacs-mcp-stdio.sh" package-dir))))
@@ -93,8 +92,7 @@ Returns nil if not found."
 (defun mcp-server-lib-installed-script-path ()
   "Return the path where `mcp-server-lib-install' places the stdio script.
 This is `emacs-mcp-stdio.sh' under `mcp-server-lib-install-directory'."
-  (expand-file-name "emacs-mcp-stdio.sh"
-                    mcp-server-lib-install-directory))
+  (expand-file-name "emacs-mcp-stdio.sh" mcp-server-lib-install-directory))
 
 ;;;###autoload
 (defun mcp-server-lib-install ()
@@ -106,8 +104,7 @@ This is `emacs-mcp-stdio.sh' under `mcp-server-lib-install-directory'."
       (error "Cannot find emacs-mcp-stdio.sh in package directory"))
     (when (file-exists-p target)
       (unless (yes-or-no-p
-               (format "File already exists at %s. Overwrite? "
-                       target))
+               (format "File already exists at %s. Overwrite? " target))
         (user-error "Installation cancelled")))
     (make-directory (file-name-directory target) t)
     (copy-file source target t)
@@ -137,7 +134,7 @@ This is `emacs-mcp-stdio.sh' under `mcp-server-lib-install-directory'."
 (defun mcp-server-lib--get-handler-name (handler)
   "Get a human-readable name for HANDLER function.
 Returns the function name for symbols, \"lambda\" for lambdas,
-\"closure\" for closures, \"compiled-function\" for byte-code, or
+\"closure\" for closures, \"compiled-function\" for compiled code, or
 \"unknown\" for unrecognized types."
   (cond
    ((symbolp handler)
@@ -149,8 +146,7 @@ Returns the function name for symbols, \"lambda\" for lambdas,
         "compiled-function")))
    ;; In Emacs 30.1+, interpreted lambdas with lexical binding are
    ;; represented as interpreted-function objects, not lists
-   ((and (fboundp 'interpreted-function-p)
-         (interpreted-function-p handler))
+   ((and (fboundp 'interpreted-function-p) (interpreted-function-p handler))
     "closure")
    ;; In Emacs 30.1+, closurep covers both interpreted and compiled closures
    ((and (fboundp 'closurep) (closurep handler))
@@ -174,10 +170,7 @@ If METRICS is nil, inserts \"0 calls\" as the usage."
         (let ((calls (mcp-server-lib-metrics-calls metrics))
               (errors (mcp-server-lib-metrics-errors metrics)))
           (insert
-           (format "%s  Usage: %d calls, %d errors\n"
-                   prefix
-                   calls
-                   errors)))
+           (format "%s  Usage: %d calls, %d errors\n" prefix calls errors)))
       (insert (format "%s  Usage: 0 calls\n" prefix)))))
 
 (defun mcp-server-lib--insert-item-properties
@@ -215,12 +208,10 @@ Returns nil if HASH-TABLE is nil.
 The returned alist is sorted alphabetically by key."
   (when hash-table
     (let ((alist nil))
-      (maphash
-       (lambda (key value) (push (cons key value) alist)) hash-table)
+      (maphash (lambda (key value) (push (cons key value) alist)) hash-table)
       (sort alist #'mcp-server-lib--entry-key-lessp))))
 
-(defun mcp-server-lib--format-metrics-with-errors
-    (key metrics &optional indent)
+(defun mcp-server-lib--format-metrics-with-errors (key metrics &optional indent)
   "Format metrics KEY with METRICS including error rate.
 Optional INDENT adds spaces before the key."
   (let* ((total (mcp-server-lib-metrics-calls metrics))
@@ -234,12 +225,7 @@ Optional INDENT adds spaces before the key."
 
 (defun mcp-server-lib--insert-metrics-table-header (name-label)
   "Insert metrics table column headers with NAME-LABEL naming the key column."
-  (insert
-   (format "%-40s %6s %7s %10s\n"
-           name-label
-           "Calls"
-           "Errors"
-           "Error %"))
+  (insert (format "%-40s %6s %7s %10s\n" name-label "Calls" "Errors" "Error %"))
   (insert
    "---------------------------------------- ------ ------- ----------\n"))
 
@@ -282,18 +268,14 @@ ENTRY is (TOOL-ID . TOOL-PLIST)."
          (handler (plist-get tool :handler))
          (handler-name (mcp-server-lib--get-handler-name handler))
          (metrics-key (format "tools/call:%s" id))
-         (metrics
-          (gethash metrics-key mcp-server-lib-metrics--table)))
+         (metrics (gethash metrics-key mcp-server-lib-metrics--table)))
     (insert (format "%s%s\n" indent id))
     (insert (format "%s  Description: %s\n" indent description))
     (when (plist-member tool :title)
-      (insert
-       (format "%s  Title: %s\n" indent (plist-get tool :title))))
+      (insert (format "%s  Title: %s\n" indent (plist-get tool :title))))
     (when (plist-member tool :read-only)
       (insert
-       (format "%s  Read-only: %s\n"
-               indent
-               (plist-get tool :read-only))))
+       (format "%s  Read-only: %s\n" indent (plist-get tool :read-only))))
     (insert (format "%s  Handler: %s\n" indent handler-name))
     (mcp-server-lib--insert-usage-metrics metrics indent)))
 
@@ -305,15 +287,12 @@ and `:handler'.  Emits the URI line, item properties, and handler line."
         (plist (cdr entry)))
     (insert (format "%s%s\n" indent uri))
     (mcp-server-lib--insert-item-properties
-     (plist-get plist :name)
-     (plist-get plist :description)
-     (list :mime-type (or (plist-get plist :mime-type) "text/plain"))
-     indent)
+     (plist-get plist :name) (plist-get plist :description)
+     (list :mime-type (or (plist-get plist :mime-type) "text/plain")) indent)
     (insert
      (format "%s  Handler: %s\n"
              indent
-             (mcp-server-lib--get-handler-name
-              (plist-get plist :handler))))))
+             (mcp-server-lib--get-handler-name (plist-get plist :handler))))))
 
 (defun mcp-server-lib--describe-resource (entry indent)
   "Render resource ENTRY into the current buffer with INDENT prefix.
@@ -337,8 +316,7 @@ Shows `:instructions' and Refcount when SERVER-ID has a record in
 templates under their sub-section headers when present."
   (let ((record (gethash server-id mcp-server-lib--servers))
         (tools-table (gethash server-id mcp-server-lib--tools))
-        (resources-table
-         (gethash server-id mcp-server-lib--resources))
+        (resources-table (gethash server-id mcp-server-lib--resources))
         (templates-table
          (gethash server-id mcp-server-lib--resource-templates)))
     (insert (format "  %s\n" server-id))
@@ -346,31 +324,22 @@ templates under their sub-section headers when present."
       (when (and (plist-member record :instructions)
                  (plist-get record :instructions))
         (insert
-         (format "    Instructions: %s\n"
-                 (plist-get record :instructions))))
-      (insert
-       (format "    Refcount: %d\n" (plist-get record :ref-count))))
+         (format "    Instructions: %s\n" (plist-get record :instructions))))
+      (insert (format "    Refcount: %d\n" (plist-get record :ref-count))))
     (when (and tools-table (> (hash-table-count tools-table) 0))
       (insert "    Tools:\n")
-      (dolist (entry
-               (mcp-server-lib--hash-table-to-sorted-alist
-                tools-table))
+      (dolist (entry (mcp-server-lib--hash-table-to-sorted-alist tools-table))
         (mcp-server-lib--describe-tool entry "      ")))
-    (when (and resources-table
-               (> (hash-table-count resources-table) 0))
+    (when (and resources-table (> (hash-table-count resources-table) 0))
       (insert "    Resources:\n")
       (dolist (entry
-               (mcp-server-lib--hash-table-to-sorted-alist
-                resources-table))
+               (mcp-server-lib--hash-table-to-sorted-alist resources-table))
         (mcp-server-lib--describe-resource entry "      ")))
-    (when (and templates-table
-               (> (hash-table-count templates-table) 0))
+    (when (and templates-table (> (hash-table-count templates-table) 0))
       (insert "    Resource Templates:\n")
       (dolist (entry
-               (mcp-server-lib--hash-table-to-sorted-alist
-                templates-table))
-        (mcp-server-lib--describe-resource-template
-         entry "      ")))))
+               (mcp-server-lib--hash-table-to-sorted-alist templates-table))
+        (mcp-server-lib--describe-resource-template entry "      ")))))
 
 ;;;###autoload
 (defun mcp-server-lib-describe-setup ()
@@ -420,9 +389,7 @@ templates under their sub-section headers when present."
       (when method-metrics
         (insert "Method Calls:\n")
         (mcp-server-lib--insert-metrics-table-header "Method")
-        (dolist (entry
-                 (sort method-metrics
-                       #'mcp-server-lib--entry-key-lessp))
+        (dolist (entry (sort method-metrics #'mcp-server-lib--entry-key-lessp))
           (insert
            (mcp-server-lib--format-metrics-with-errors
             (car entry) (cdr entry))))
@@ -434,8 +401,7 @@ templates under their sub-section headers when present."
         (insert (format "%-40s %6s\n" "Notification" "Calls"))
         (insert "---------------------------------------- ------\n")
         (dolist (entry
-                 (sort notification-metrics
-                       #'mcp-server-lib--entry-key-lessp))
+                 (sort notification-metrics #'mcp-server-lib--entry-key-lessp))
           (let* ((key (car entry))
                  (metrics (cdr entry))
                  (total (mcp-server-lib-metrics-calls metrics)))
@@ -447,9 +413,7 @@ templates under their sub-section headers when present."
       (when tool-metrics
         (insert "Tool Usage:\n")
         (mcp-server-lib--insert-metrics-table-header "Tool")
-        (dolist (entry
-                 (sort tool-metrics
-                       #'mcp-server-lib--entry-key-lessp))
+        (dolist (entry (sort tool-metrics #'mcp-server-lib--entry-key-lessp))
           (let* ((key (car entry))
                  (metrics (cdr entry))
                  (display-name
@@ -457,9 +421,8 @@ templates under their sub-section headers when present."
                       (match-string 1 key)
                     key)))
             (insert
-             (mcp-server-lib--format-metrics-with-errors
-              display-name metrics
-              t)))))
+             (mcp-server-lib--format-metrics-with-errors display-name metrics
+                                                         t)))))
 
       ;; Summary with totals
       (let ((method-total 0)
@@ -469,16 +432,12 @@ templates under their sub-section headers when present."
         ;; Calculate totals
         (dolist (entry method-metrics)
           (let ((metrics (cdr entry)))
-            (cl-incf method-total
-                     (mcp-server-lib-metrics-calls metrics))
-            (cl-incf method-errors
-                     (mcp-server-lib-metrics-errors metrics))))
+            (cl-incf method-total (mcp-server-lib-metrics-calls metrics))
+            (cl-incf method-errors (mcp-server-lib-metrics-errors metrics))))
         (dolist (entry tool-metrics)
           (let ((metrics (cdr entry)))
-            (cl-incf tool-total
-                     (mcp-server-lib-metrics-calls metrics))
-            (cl-incf tool-errors
-                     (mcp-server-lib-metrics-errors metrics))))
+            (cl-incf tool-total (mcp-server-lib-metrics-calls metrics))
+            (cl-incf tool-errors (mcp-server-lib-metrics-errors metrics))))
 
         ;; Display summary
         (insert "\nSummary:\n")
@@ -490,9 +449,9 @@ templates under their sub-section headers when present."
                   method-total method-errors)))
         (insert
          (format "Tools: %d calls, %d errors (%.1f%%)\n"
-                 tool-total tool-errors
-                 (mcp-server-lib-metrics--error-rate
-                  tool-total tool-errors)))))
+                 tool-total
+                 tool-errors
+                 (mcp-server-lib-metrics--error-rate tool-total tool-errors)))))
     (display-buffer (current-buffer))))
 
 (provide 'mcp-server-lib-commands)

@@ -32,9 +32,8 @@
 
 ;;; Data structures
 
-(cl-defstruct
- mcp-server-lib-metrics
- "Metrics for any MCP operation.
+(cl-defstruct mcp-server-lib-metrics
+  "Metrics for any MCP operation.
 
 This structure tracks usage statistics for MCP operations including
 method calls (e.g., \"initialize\", \"tools/list\") and tool-specific
@@ -43,11 +42,8 @@ calls (e.g., \"tools/call:my-tool\").
 Slots:
   `calls'  - Total number of times the operation was invoked
   `errors' - Number of times the operation resulted in an error"
- (calls 0 :type integer :documentation "Total number of invocations.")
- (errors
-  0
-  :type integer
-  :documentation "Number of failed invocations."))
+  (calls 0 :type integer :documentation "Total number of invocations.")
+  (errors 0 :type integer :documentation "Number of failed invocations."))
 
 ;;; Global state
 
@@ -60,9 +56,7 @@ Slots:
   "Get metrics for KEY, creating if needed."
   (or (gethash key mcp-server-lib-metrics--table)
       (puthash
-       key
-       (make-mcp-server-lib-metrics)
-       mcp-server-lib-metrics--table)))
+       key (make-mcp-server-lib-metrics) mcp-server-lib-metrics--table)))
 
 (defun mcp-server-lib-metrics--error-rate (calls errors)
   "Calculate error rate percentage.
@@ -72,13 +66,11 @@ Return a float between 0.0 and 100.0."
       0.0
     (* 100.0 (/ (float errors) calls))))
 
-(defun mcp-server-lib-metrics--track-tool-call
-    (tool-name &optional is-error)
+(defun mcp-server-lib-metrics--track-tool-call (tool-name &optional is-error)
   "Track a tool call for TOOL-NAME.
 If IS-ERROR is non-nil, also increment the error counter."
   (let ((metrics
-         (mcp-server-lib-metrics--get
-          (format "tools/call:%s" tool-name))))
+         (mcp-server-lib-metrics--get (format "tools/call:%s" tool-name))))
     (cl-incf (mcp-server-lib-metrics-calls metrics))
     (when is-error
       (cl-incf (mcp-server-lib-metrics-errors metrics)))))
@@ -108,9 +100,9 @@ to access the metrics values from the returned object."
        (cl-incf total-errors (mcp-server-lib-metrics-errors metrics)))
      mcp-server-lib-metrics--table)
     (format "MCP metrics: %d calls, %d errors (%.1f%% error rate)"
-            total-calls total-errors
-            (mcp-server-lib-metrics--error-rate
-             total-calls total-errors))))
+            total-calls
+            total-errors
+            (mcp-server-lib-metrics--error-rate total-calls total-errors))))
 
 (provide 'mcp-server-lib-metrics)
 

@@ -74,8 +74,6 @@ fi
 # Only run indentation if there are no syntax errors
 if [ $ELISP_SYNTAX_FAILED -eq 0 ]; then
 	echo -n "Running elisp-autofmt... "
-	# Note: elisp-autofmt and elisp-lint may disagree on cl-defmacro formatting
-	# See https://codeberg.org/ideasman42/emacs-elisp-autofmt/issues/10
 	if eask format elisp-autofmt &&
 		eask format elisp-autofmt "${ELISP_TEST_FILES[@]}"; then
 		echo "OK!"
@@ -93,8 +91,8 @@ eask clean elc
 # Only run elisp-lint if there are no errors so far
 if [ $ERRORS -eq 0 ]; then
 	echo -n "Running elisp-lint... "
-	if eask lint elisp-lint &&
-		eask lint elisp-lint "${ELISP_TEST_FILES[@]}"; then
+	if eask lint elisp-lint --strict &&
+		eask lint elisp-lint --strict "${ELISP_TEST_FILES[@]}"; then
 		echo "OK!"
 	else
 		echo "elisp-lint failed"

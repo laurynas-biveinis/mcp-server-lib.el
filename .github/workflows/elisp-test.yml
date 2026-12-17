@@ -78,8 +78,8 @@ jobs:
           eask package
           eask install
           eask compile
-          eask lint elisp-lint
-          eask lint elisp-lint mcp-server-lib-test.el mcp-server-lib-bytecode-handler-test.el
+          eask lint elisp-lint --strict
+          eask lint elisp-lint --strict mcp-server-lib-test.el mcp-server-lib-bytecode-handler-test.el
           eask lint keywords
           eask lint regexps
           eask run script test

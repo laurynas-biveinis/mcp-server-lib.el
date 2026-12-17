@@ -49,8 +49,7 @@ exercised exactly as for a direct call."
   (unless (plist-member properties :version)
     (setq properties
           (append
-           properties
-           (list :version mcp-server-lib-ert-default-version))))
+           properties (list :version mcp-server-lib-ert-default-version))))
   (apply #'mcp-server-lib-register-server properties))
 
 (defconst mcp-server-lib-test--repo-root
@@ -60,10 +59,9 @@ exercised exactly as for a direct call."
 Used by meta tests that read project files (`Eask', the package
 `.el' files, `NEWS') by name.")
 
-(cl-assert
- (stringp mcp-server-lib-test--repo-root)
- t
- "Could not locate repo root (Eask not found)")
+(cl-assert (stringp mcp-server-lib-test--repo-root)
+           t
+           "Could not locate repo root (Eask not found)")
 
 (defun mcp-server-lib-test--read-repo-file (relative-name)
   "Return the contents of RELATIVE-NAME under the repository root."
@@ -218,8 +216,7 @@ MCP Parameters:
   input-string - test parameter for string input"
   (concat "Echo: " input-string))
 
-(defun mcp-server-lib-test--tool-handler-duplicate-param
-    (input-string)
+(defun mcp-server-lib-test--tool-handler-duplicate-param (input-string)
   "Test handler with duplicate parameter.
 INPUT-STRING is the string argument.
 
@@ -228,8 +225,7 @@ MCP Parameters:
   input-string - second description"
   (concat "Test: " input-string))
 
-(defun mcp-server-lib-test--tool-handler-mismatched-param
-    (input-string)
+(defun mcp-server-lib-test--tool-handler-mismatched-param (input-string)
   "Test handler with mismatched parameter name.
 INPUT-STRING is the string argument.
 
@@ -244,8 +240,7 @@ INPUT-STRING is the string argument.
 MCP Parameters:"
   (concat "Test: " input-string))
 
-(defun mcp-server-lib-test--tool-handler-two-params
-    (first-name last-name)
+(defun mcp-server-lib-test--tool-handler-two-params (first-name last-name)
   "Test handler with two parameters.
 FIRST-NAME and LAST-NAME are the person's names.
 
@@ -274,9 +269,7 @@ MCP Parameters:
   required-param - A required parameter
   optional-param - An optional parameter"
   (if optional-param
-      (format "Required: %s, Optional: %s"
-              required-param
-              optional-param)
+      (format "Required: %s, Optional: %s" required-param optional-param)
     (format "Required: %s" required-param)))
 
 (defun mcp-server-lib-test--tool-handler-all-optional
@@ -324,17 +317,15 @@ MCP Parameters:
         or org-id://{id})"
   (format "Processing URI: %s" uri))
 
-(defun mcp-server-lib-test--tool-handler-tab-indented-param
-    (input-string)
+(defun mcp-server-lib-test--tool-handler-tab-indented-param (input-string)
   "Test handler with tab-indented parameter documentation.
 INPUT-STRING is the test parameter.
 
 MCP Parameters:
-	input-string - parameter indented with tab character"
+\tinput-string - parameter indented with tab character"
   (concat "Test: " input-string))
 
-(defun mcp-server-lib-test--tool-handler-orphaned-continuation
-    (param1)
+(defun mcp-server-lib-test--tool-handler-orphaned-continuation (param1)
   "Test handler with orphaned continuation line.
 PARAM1 is a parameter.
 
@@ -363,8 +354,7 @@ MCP Parameters:
       second line after empty"
   (format "Result: %s" param1))
 
-(defun mcp-server-lib-test--tool-handler-multiple-continuations
-    (param1)
+(defun mcp-server-lib-test--tool-handler-multiple-continuations (param1)
   "Test handler with multiple continuation lines.
 PARAM1 is a parameter.
 
@@ -448,13 +438,11 @@ ITEMS are additional items."
   "Template handler to ignore PARAMS and throw an error."
   (error "Generic error occurred"))
 
-(defun mcp-server-lib-test--resource-template-handler-dump-params
-    (params)
+(defun mcp-server-lib-test--resource-template-handler-dump-params (params)
   "Generic template handler that dumps the PARAMS alist."
   (format "params: %S" params))
 
-(defun mcp-server-lib-test--resource-template-handler-dump-params-2
-    (params)
+(defun mcp-server-lib-test--resource-template-handler-dump-params-2 (params)
   "Alternative template handler that dumps PARAMS."
   (format "Handler-2: params: %S" params))
 
@@ -465,14 +453,12 @@ ITEMS are additional items."
 (defun mcp-server-lib-test--resource-signal-error-invalid-params ()
   "Test handler that signals invalid params error."
   (mcp-server-lib-resource-signal-error
-   mcp-server-lib-jsonrpc-error-invalid-params
-   "Custom invalid params message"))
+   mcp-server-lib-jsonrpc-error-invalid-params "Custom invalid params message"))
 
 (defun mcp-server-lib-test--resource-signal-error-internal ()
   "Test handler that signals internal error."
   (mcp-server-lib-resource-signal-error
-   mcp-server-lib-jsonrpc-error-internal
-   "Database connection failed"))
+   mcp-server-lib-jsonrpc-error-internal "Database connection failed"))
 
 ;;; Test helpers
 
@@ -495,20 +481,19 @@ This macro:
        (progn
          (mcp-server-lib-start)
          (dolist (spec ,server-specs)
-           (cl-destructuring-bind
-            (server-id &key tools resources instructions) spec
-            (let ((mcp-server-lib-ert-server-id server-id))
-              (mcp-server-lib-ert-assert-initialize-result
-               (mcp-server-lib-ert--get-initialize-result)
-               tools
-               resources
-               :instructions instructions))
-            (should-not
-             (mcp-server-lib-process-jsonrpc
-              (json-encode
-               '(("jsonrpc" . "2.0")
-                 ("method" . "notifications/initialized")))
-              server-id))))
+           (cl-destructuring-bind (server-id &key tools resources instructions)
+               spec
+             (let ((mcp-server-lib-ert-server-id server-id))
+               (mcp-server-lib-ert-assert-initialize-result
+                (mcp-server-lib-ert--get-initialize-result)
+                tools
+                resources
+                :instructions instructions))
+             (should-not
+              (mcp-server-lib-process-jsonrpc
+               (json-encode
+                '(("jsonrpc" . "2.0") ("method" . "notifications/initialized")))
+               server-id))))
          ,@body)
      (mcp-server-lib-stop)))
 
@@ -538,10 +523,11 @@ IMPORTANT: This macro or `mcp-server-lib-ert-verify-req-success' MUST be used
 for any successful request testing to ensure proper metric tracking."
   (declare (indent defun) (debug t))
   `(mcp-server-lib-ert-with-server
-    :tools nil
-    :resources
-    nil
-    (mcp-server-lib-ert-verify-req-success ,method ,@body)))
+     :tools nil
+     :resources
+     nil
+     (mcp-server-lib-ert-verify-req-success ,method
+       ,@body)))
 
 (defmacro mcp-server-lib-test--with-server (&rest plist-and-body)
   "Register a server, run BODY, then unregister.
@@ -574,8 +560,7 @@ PLIST-AND-BODY is the keyword arguments of
       `(let ((,id-var ,id-form))
          (unwind-protect
              (progn
-               (mcp-server-lib-test--register-server
-                :id ,id-var ,@plist)
+               (mcp-server-lib-test--register-server :id ,id-var ,@plist)
                (let ((mcp-server-lib-ert-server-id ,id-var))
                  ,@body))
            (mcp-server-lib-unregister-server ,id-var))))))
@@ -590,7 +575,11 @@ All tools are registered in a single bundled call under server-id
   `(mcp-server-lib-test--with-server
      :tools
      (list ,@(mapcar (lambda (spec) `(list ,@spec)) tools))
-     (mcp-server-lib-ert-with-server :tools t :resources nil ,@body)))
+     (mcp-server-lib-ert-with-server
+       :tools t
+       :resources
+       nil
+       ,@body)))
 
 (defun mcp-server-lib-test--find-resource-by-uri (uri resources)
   "Find a resource in RESOURCES array by its URI field."
@@ -601,9 +590,7 @@ All tools are registered in a single bundled call under server-id
   "Find a resource in RESOURCES array with URI-TEMPLATE field.
 The URI-TEMPLATE is searched as uriTemplate in JSON."
   (seq-find
-   (lambda (r)
-     (equal (alist-get 'uriTemplate r) uri-template))
-   resources))
+   (lambda (r) (equal (alist-get 'uriTemplate r) uri-template)) resources))
 
 ;; These helpers run at macro-expansion time inside
 ;; `mcp-server-lib-test--with-resources', so they must be defined when the
@@ -614,8 +601,7 @@ The URI-TEMPLATE is searched as uriTemplate in JSON."
 RESOURCE-SPEC is a list where the first element is the URI or template."
     (string-match-p "{" (car resource-spec)))
 
-  (defun mcp-server-lib-test--build-resource-verification
-      (resource-spec)
+  (defun mcp-server-lib-test--build-resource-verification (resource-spec)
     "Build verification code for a single RESOURCE-SPEC.
 RESOURCE-SPEC is a list of (URI HANDLER &rest PROPERTIES).
 Returns a form that verifies the resource appears in --resource-list
@@ -626,13 +612,12 @@ with expected properties."
            (description (plist-get props :description))
            (mime-type (plist-get props :mime-type))
            (is-template (string-match-p "{" uri)))
-      `(let
-           ((--resource
-             ,(if is-template
-                  `(mcp-server-lib-test--find-resource-by-uri-template
-                    ,uri --resource-list)
-                `(mcp-server-lib-test--find-resource-by-uri
-                  ,uri --resource-list))))
+      `(let ((--resource
+              ,(if is-template
+                   `(mcp-server-lib-test--find-resource-by-uri-template
+                     ,uri --resource-list)
+                 `(mcp-server-lib-test--find-resource-by-uri
+                   ,uri --resource-list))))
          (should --resource)
          (should
           (equal
@@ -645,12 +630,10 @@ with expected properties."
          (should (equal (alist-get 'name --resource) ,name))
          ,@(when description
              `((should
-                (equal
-                 (alist-get 'description --resource) ,description))))
+                (equal (alist-get 'description --resource) ,description))))
          ,@(when mime-type
              `((should
-                (equal
-                 (alist-get 'mimeType --resource) ,mime-type))))))))
+                (equal (alist-get 'mimeType --resource) ,mime-type))))))))
 
 (defmacro mcp-server-lib-test--with-resources (resources &rest body)
   "Run BODY with MCP server active and RESOURCES registered.
@@ -666,49 +649,42 @@ expected properties."
   (declare (indent 1) (debug t))
   ;; Build the verification code
   ;; Separate direct resources and templates
-  (let*
-      ((direct-resources
-        (cl-remove-if
-         #'mcp-server-lib-test--is-template-resource resources))
-       (template-resources
-        (cl-set-difference resources direct-resources :test #'equal))
-       (verification-code
-        `(progn
-           ;; Verify direct resources in resources/list
-           (let ((--resource-list
-                  (mcp-server-lib-ert-get-resource-list)))
-             ;; Check we have the expected number of DIRECT resources only
-             (should
-              (= ,(length direct-resources) (length --resource-list)))
-             ;; Verify only direct resources appear in the list
-             ,@(mapcar
-                #'mcp-server-lib-test--build-resource-verification
-                direct-resources))
-           ;; Verify templates in resources/templates/list
-           ,@(when template-resources
-               `((let
-                     ((--resource-list
-                       (mcp-server-lib-ert-get-resource-templates-list)))
-                   ;; Check we have the expected number of templates
-                   (should
-                    (= ,(length template-resources)
-                       (length --resource-list)))
-                   ;; Verify templates appear in the template list
-                   ,@(mapcar
-                      #'mcp-server-lib-test--build-resource-verification
-                      template-resources)))))))
+  (let* ((direct-resources
+          (cl-remove-if #'mcp-server-lib-test--is-template-resource resources))
+         (template-resources
+          (cl-set-difference resources direct-resources :test #'equal))
+         (verification-code
+          `(progn
+             ;; Verify direct resources in resources/list
+             (let ((--resource-list (mcp-server-lib-ert-get-resource-list)))
+               ;; Check we have the expected number of DIRECT resources only
+               (should (= ,(length direct-resources) (length --resource-list)))
+               ;; Verify only direct resources appear in the list
+               ,@(mapcar
+                  #'mcp-server-lib-test--build-resource-verification
+                  direct-resources))
+             ;; Verify templates in resources/templates/list
+             ,@(when template-resources
+                 `((let ((--resource-list
+                          (mcp-server-lib-ert-get-resource-templates-list)))
+                     ;; Check we have the expected number of templates
+                     (should
+                      (= ,(length template-resources) (length --resource-list)))
+                     ;; Verify templates appear in the template list
+                     ,@(mapcar
+                        #'mcp-server-lib-test--build-resource-verification
+                        template-resources)))))))
     `(mcp-server-lib-test--with-server
        :resources
        (list ,@(mapcar (lambda (spec) `(list ,@spec)) resources))
        (mcp-server-lib-ert-with-server
-        :tools nil
-        :resources
-        t
-        ,verification-code
-        ,@body))))
+         :tools nil
+         :resources
+         t
+         ,verification-code
+         ,@body))))
 
-(defun mcp-server-lib-test--emacs-error-message
-    (error-symbol &rest data)
+(defun mcp-server-lib-test--emacs-error-message (error-symbol &rest data)
   "Return what `error-message-string' produces for (ERROR-SYMBOL DATA...).
 Use instead of hardcoding messages that depend on the variable
 `text-quoting-style'.
@@ -743,13 +719,14 @@ the signaled function value, so reconstructing the message from
 (defun mcp-server-lib-test--check-invalid-jsonrpc-version (version)
   "Test that JSON-RPC request with VERSION is rejected properly."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    (json-encode
-     `(("jsonrpc" . ,version) ("method" . "tools/list") ("id" . 42)))
-    mcp-server-lib-jsonrpc-error-invalid-request
-    "Invalid Request: Not JSON-RPC 2.0")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     (json-encode
+      `(("jsonrpc" . ,version) ("method" . "tools/list") ("id" . 42)))
+     mcp-server-lib-jsonrpc-error-invalid-request
+     "Invalid Request: Not JSON-RPC 2.0")))
 
 (defun mcp-server-lib-test--call-tool (tool-id &optional id args)
   "Call a tool with TOOL-ID and return its successful result.
@@ -757,17 +734,13 @@ Optional ID is the JSON-RPC request ID (defaults to 1).
 Optional ARGS is the association list of arguments to pass to the tool."
   (let* ((tool-metrics-key (format "tools/call:%s" tool-id))
          (tool-metrics (mcp-server-lib-metrics-get tool-metrics-key))
-         (tool-calls-before
-          (mcp-server-lib-metrics-calls tool-metrics))
-         (tool-errors-before
-          (mcp-server-lib-metrics-errors tool-metrics))
+         (tool-calls-before (mcp-server-lib-metrics-calls tool-metrics))
+         (tool-errors-before (mcp-server-lib-metrics-errors tool-metrics))
          (result
           (mcp-server-lib-ert-get-success-result
            "tools/call"
-           (mcp-server-lib-create-tools-call-request
-            tool-id id args))))
-    (let ((tool-metrics-after
-           (mcp-server-lib-metrics-get tool-metrics-key)))
+           (mcp-server-lib-create-tools-call-request tool-id id args))))
+    (let ((tool-metrics-after (mcp-server-lib-metrics-get tool-metrics-key)))
       (should
        (= (1+ tool-calls-before)
           (mcp-server-lib-metrics-calls tool-metrics-after)))
@@ -783,18 +756,19 @@ Optional ARGS is the association list of arguments to pass to the tool."
    mcp-server-lib-jsonrpc-error-invalid-request
    (format "Tool not found: %s" tool-id)))
 
-(defmacro mcp-server-lib-test--check-tool-call-error
+(defmacro mcp-server-lib-test--check-tool-call-error-response
     (tool-id &rest body)
   "Execute BODY and verify both call and error counts increased for TOOL-ID.
 Creates a tools/call request and binds it to `request' for use in BODY.
 Captures method and tool metrics before execution, executes BODY,
 then verifies that both calls and errors increased by 1 at both levels."
   (declare (indent 1) (debug t))
-  `(mcp-server-lib-ert-with-metrics-tracking
-    (("tools/call" 1 1) ((format "tools/call:%s" ,tool-id) 1 1))
-    (let ((request
-           (mcp-server-lib-create-tools-call-request ,tool-id 999)))
-      ,@body)))
+  `(mcp-server-lib-ert-with-metrics-tracking (("tools/call" 1 1)
+                                              ((format "tools/call:%s" ,tool-id)
+                                               1
+                                               1))
+     (let ((request (mcp-server-lib-create-tools-call-request ,tool-id 999)))
+       ,@body)))
 
 (defun mcp-server-lib-test--get-tool-list ()
   "Get the successful response to a standard `tools/list` request."
@@ -818,11 +792,9 @@ against SERVER-ID and asserts each response length matches the
 corresponding expected count."
   (let ((mcp-server-lib-ert-server-id server-id))
     (should (= tools (length (mcp-server-lib-test--get-tool-list))))
+    (should (= resources (length (mcp-server-lib-ert-get-resource-list))))
     (should
-     (= resources (length (mcp-server-lib-ert-get-resource-list))))
-    (should
-     (= templates
-        (length (mcp-server-lib-ert-get-resource-templates-list))))))
+     (= templates (length (mcp-server-lib-ert-get-resource-templates-list))))))
 
 (defun mcp-server-lib-test--verify-single-tool-param-desc
     (param-name expected-type expected-desc-regex)
@@ -861,8 +833,7 @@ EXPECTED-FIELDS is an alist of (field . value) pairs to verify."
     (let ((resource (aref resources 0)))
       (should (= (length expected-fields) (length resource)))
       (dolist (field expected-fields)
-        (should
-         (equal (alist-get (car field) resource) (cdr field)))))))
+        (should (equal (alist-get (car field) resource) (cdr field)))))))
 
 (defun mcp-server-lib-test--check-templates (expected-templates)
   "Verify the template list against the EXPECTED-TEMPLATES set.
@@ -878,26 +849,23 @@ order-independent, matching templates by their \\='uriTemplate field."
                uri-template templates)))
         (unless template
           (ert-fail
-           (format
-            "Template with uriTemplate '%s' not found in templates list"
-            uri-template)))
+           (format "Template with uriTemplate '%s' not found in templates list"
+                   uri-template)))
         (should (= (length expected-fields) (length template)))
         (dolist (field expected-fields)
-          (should
-           (equal (alist-get (car field) template) (cdr field))))))))
+          (should (equal (alist-get (car field) template) (cdr field))))))))
 
-(defmacro mcp-server-lib-test--check-resource-read-error
+(defmacro mcp-server-lib-test--check-resource-read-error-response
     (uri expected-code expected-message)
   "Read resource at URI and verify error response with metrics tracking.
 Verifies that resources/read is called once with one error, and checks
 that the error response has EXPECTED-CODE and EXPECTED-MESSAGE."
   (declare (indent 0) (debug t))
-  `(mcp-server-lib-ert-with-metrics-tracking
-    (("resources/read" 1 1))
-    (mcp-server-lib-test--read-resource-error
-     ,uri ,expected-code ,expected-message)))
+  `(mcp-server-lib-ert-with-metrics-tracking (("resources/read" 1 1))
+     (mcp-server-lib-test--read-resource-error-response
+      ,uri ,expected-code ,expected-message)))
 
-(defun mcp-server-lib-test--check-resource-read-request-error
+(defun mcp-server-lib-test--check-resource-read-request-error-response
     (params expected-code expected-message)
   "Test that a resources/read request with PARAMS yields the expected error.
 PARAMS is the params value to send in the JSON-RPC request.
@@ -911,7 +879,7 @@ EXPECTED-MESSAGE is the expected error message."
       (params . ,params)))
    expected-code expected-message))
 
-(defun mcp-server-lib-test--read-resource-error
+(defun mcp-server-lib-test--read-resource-error-response
     (uri expected-code expected-message)
   "Read resource at URI expecting an EXPECTED-CODE with EXPECTED-MESSAGE.
 EXPECTED-MESSAGE should be the exact error message string."
@@ -919,8 +887,7 @@ EXPECTED-MESSAGE should be the exact error message string."
     ;; Check specific request ID for this resource read
     (should
      (equal
-      mcp-server-lib-ert--resource-read-request-id
-      (alist-get 'id response)))
+      mcp-server-lib-ert--resource-read-request-id (alist-get 'id response)))
     (mcp-server-lib-ert-check-error-object
      response expected-code expected-message)))
 
@@ -946,19 +913,15 @@ EXPECTED-TOOLS should be an alist of (tool-name . tool-properties)."
             (pcase prop-name
               ;; Special handling for nested annotations
               ('annotations
-               (let ((annotations
-                      (alist-get 'annotations found-tool)))
+               (let ((annotations (alist-get 'annotations found-tool)))
                  (should annotations)
                  (dolist (annot prop-value)
                    (should
-                    (equal
-                     (cdr annot)
-                     (alist-get (car annot) annotations))))))
+                    (equal (cdr annot) (alist-get (car annot) annotations))))))
               ;; Regular property check
               (_
                (should
-                (equal
-                 prop-value (alist-get prop-name found-tool)))))))))))
+                (equal prop-value (alist-get prop-name found-tool)))))))))))
 
 (defun mcp-server-lib-test--verify-tool-schema-in-single-tool-list
     (param-specs &optional optional-param-names)
@@ -975,16 +938,15 @@ If omitted, all parameters are treated as required."
 
     (if param-specs
         ;; One or more parameters
-        (let*
-            ((properties (alist-get 'properties schema))
-             (required (alist-get 'required schema))
-             (param-names (mapcar #'car param-specs))
-             ;; Compute required params: all params minus optional ones
-             (required-names
-              (cl-remove-if
-               (lambda (name)
-                 (member name optional-param-names))
-               param-names)))
+        (let* ((properties (alist-get 'properties schema))
+               (required (alist-get 'required schema))
+               (param-names (mapcar #'car param-specs))
+               ;; Compute required params: all params minus optional ones
+               (required-names
+                (cl-remove-if
+                 (lambda (name)
+                   (member name optional-param-names))
+                 param-names)))
           ;; Verify each parameter
           (dolist (spec param-specs)
             (let* ((name (nth 0 spec))
@@ -1020,17 +982,14 @@ EXPECTED-TYPE is the expected type name in the error message."
       ((handler-func
         :id tool-id
         :description
-        (format "A tool that returns %s (violates protocol)"
-                expected-type)))
+        (format "A tool that returns %s (violates protocol)" expected-type)))
     (mcp-server-lib-test--check-jsonrpc-error
      (mcp-server-lib-create-tools-call-request tool-id request-id)
      mcp-server-lib-jsonrpc-error-invalid-params
-     (format "Tool handler must return string or nil, got: %s"
-             expected-type))))
+     (format "Tool handler must return string or nil, got: %s" expected-type))))
 
-(defmacro mcp-server-lib-test--do-describe-setup-test
-    (pattern &rest body)
-  "Execute BODY with MCP Server Setup buffer and assert it matches PATTERN.
+(defmacro mcp-server-lib-test--do-describe-setup-test (pattern &rest body)
+  "Run BODY in the MCP Server Setup buffer and check it against PATTERN.
 PATTERN should be a regexp string to match against the buffer contents.
 BODY forms are executed with the *MCP Server Setup* buffer as current buffer."
   (declare (indent 1) (debug t))
@@ -1065,42 +1024,32 @@ BODY forms are executed with the *MCP Server Setup* buffer as current buffer."
     ("test://invalid" "not-a-function" :name "Invalid handler"))
   "A :resources list whose second entry has a non-function handler.")
 
+;; Treat the obsolete entry points as test inputs.  Emacs 27 diagnoses
+;; direct calls even in tests of the compatibility API.
+(defconst mcp-server-lib-test--legacy-register-tool
+  'mcp-server-lib-register-tool
+  "Legacy `register-tool' entry point under test.")
+
+(defconst mcp-server-lib-test--legacy-unregister-tool
+  'mcp-server-lib-unregister-tool
+  "Legacy `unregister-tool' entry point under test.")
+
+(defconst mcp-server-lib-test--legacy-register-resource
+  'mcp-server-lib-register-resource
+  "Legacy `register-resource' entry point under test.")
+
+(defconst mcp-server-lib-test--legacy-unregister-resource
+  'mcp-server-lib-unregister-resource
+  "Legacy `unregister-resource' entry point under test.")
+
 (defmacro mcp-server-lib-test--should-error-register (fn &rest args)
-  "Assert obsolete registration FN called with ARGS errors in an empty server.
-FN is `mcp-server-lib-register-tool' or `mcp-server-lib-register-resource';
-its obsolescence warning is suppressed."
-  (declare (debug t))
-  `(with-suppressed-warnings ((obsolete ,fn))
-     (mcp-server-lib-ert-with-server
-      :tools nil
-      :resources
-      nil
-      (should-error (,fn ,@args) :type 'error))))
-
-(defmacro mcp-server-lib-test--with-obsolete-tool-api (&rest body)
-  "Run BODY in an empty server with obsolete tool register/unregister suppressed."
-  (declare (indent 0) (debug t))
-  `(with-suppressed-warnings ((obsolete mcp-server-lib-register-tool)
-                              (obsolete
-                               mcp-server-lib-unregister-tool))
-     (mcp-server-lib-ert-with-server
-      :tools nil
-      :resources
-      nil
-      ,@body)))
-
-(defmacro mcp-server-lib-test--with-obsolete-resource-api (&rest body)
-  "Run BODY in an empty server with obsolete resource calls suppressed."
-  (declare (indent 0) (debug t))
-  `(with-suppressed-warnings ((obsolete
-                               mcp-server-lib-register-resource)
-                              (obsolete
-                               mcp-server-lib-unregister-resource))
-     (mcp-server-lib-ert-with-server
-      :tools nil
-      :resources
-      nil
-      ,@body)))
+  "Check that legacy registration FN rejects ARGS in an empty server."
+  (declare (indent 1) (debug t))
+  `(mcp-server-lib-ert-with-server
+     :tools nil
+     :resources
+     nil
+     (should-error (funcall ,fn ,@args) :type 'error)))
 
 (defmacro mcp-server-lib-test--with-temp-install-dir (&rest body)
   "Run BODY with a temporary install directory, binding `target'.
@@ -1116,31 +1065,30 @@ afterward."
            ,@body)
        (delete-directory temp-dir t))))
 
-(defmacro mcp-server-lib-test--with-template-resources
-    (resources &rest body)
+(defmacro mcp-server-lib-test--with-template-resources (resources &rest body)
   "Run BODY with RESOURCES registered via `--with-server' in an empty server."
   (declare (indent 1) (debug t))
   `(mcp-server-lib-ert-with-server
-    :tools nil
-    :resources nil
-    (mcp-server-lib-test--with-server
-      :resources
-      ,resources
-      ,@body)))
+     :tools nil
+     :resources
+     nil
+     (mcp-server-lib-test--with-server
+       :resources
+       ,resources
+       ,@body)))
 
 (defun mcp-server-lib-test--verify-default-server-empty ()
   "Assert the \"default\" server lists no tools, resources, or templates."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources
-   nil
-   (mcp-server-lib-test--verify-list-counts "default" 0 0 0)))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--verify-list-counts "default" 0 0 0)))
 
 (defun mcp-server-lib-test--verify-counts-then-unregister
     (server-id tools resources templates)
   "Assert SERVER-ID lists TOOLS/RESOURCES/TEMPLATES counts, then unregister it."
-  (mcp-server-lib-test--verify-list-counts
-   server-id tools resources templates)
+  (mcp-server-lib-test--verify-list-counts server-id tools resources templates)
   (mcp-server-lib-unregister-server server-id))
 
 (defun mcp-server-lib-test--reregister-and-tear-down (bundle)
@@ -1150,12 +1098,13 @@ afterward."
   (mcp-server-lib-unregister-server "default")
   (mcp-server-lib-test--verify-default-server-empty))
 
-(defun mcp-server-lib-test--unregister-default-assert-no-instructions
-    ()
+(defun mcp-server-lib-test--unregister-default-assert-no-instructions ()
   "Unregister \"default\" once, then assert initialize omits `instructions'.
 `mcp-server-lib-ert-with-server' defaults to asserting `instructions' absent."
   (mcp-server-lib-unregister-server "default")
-  (mcp-server-lib-ert-with-server :tools nil :resources nil))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources nil))
 
 (defun mcp-server-lib-test--call-tool-expect-invalid-params
     (tool-id args message)
@@ -1170,18 +1119,16 @@ afterward."
 (defun mcp-server-lib-test--tools-list-parsed-response ()
   "Send tools/list in an empty server and return the parsed response."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-process-jsonrpc-parsed
-    (mcp-server-lib-create-tools-list-request)
-    mcp-server-lib-ert-server-id)))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-process-jsonrpc-parsed
+     (mcp-server-lib-create-tools-list-request) mcp-server-lib-ert-server-id)))
 
 (defun mcp-server-lib-test--assert-initialize-success (init-request)
   "Send INIT-REQUEST and assert a default-shaped successful initialize result."
   (mcp-server-lib-ert-assert-initialize-result
-   (mcp-server-lib-ert-get-success-result "initialize" init-request)
-   nil
-   nil))
+   (mcp-server-lib-ert-get-success-result "initialize" init-request) nil nil))
 
 ;;; Initialization and server capabilities tests
 
@@ -1189,11 +1136,11 @@ afterward."
   "Test initialize when no tools or resources are registered.
 When no tools or resources are registered, the capabilities object
 should not include tools or resources fields at all."
-  (mcp-server-lib-ert-with-server :tools nil :resources nil))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources nil))
 
-(ert-deftest
-    mcp-server-lib-test-initialize-empty-capabilities-emits-object
-    ()
+(ert-deftest mcp-server-lib-test-initialize-empty-capabilities-emits-object ()
   "Empty `capabilities' field serializes as JSON object, not null.
 MCP 2025-03-26 schema requires `capabilities' to be a JSON object;
 without coercion, `json-encode' serializes the empty Elisp list as
@@ -1204,9 +1151,7 @@ JSON null, which violates the spec."
              `(("jsonrpc" . "2.0")
                ("method" . "initialize") ("id" . 30)
                ("params" .
-                (("protocolVersion"
-                  .
-                  ,mcp-server-lib-protocol-version)
+                (("protocolVersion" . ,mcp-server-lib-protocol-version)
                  ("capabilities" . ,(make-hash-table)))))))
            (raw
             (mcp-server-lib-process-jsonrpc
@@ -1214,8 +1159,7 @@ JSON null, which violates the spec."
       (should (string-match-p "\"capabilities\":{}" raw))
       (should-not (string-match-p "\"capabilities\":null" raw)))))
 
-(ert-deftest mcp-server-lib-test-initialize-with-tools-and-resources
-    ()
+(ert-deftest mcp-server-lib-test-initialize-with-tools-and-resources ()
   "Test initialize when both tools and resources are registered.
 When both are registered, capabilities should include both fields."
   (mcp-server-lib-test--with-server
@@ -1227,7 +1171,9 @@ When both are registered, capabilities should include both fields."
     '(("test://resource"
        mcp-server-lib-test--return-string
        :name "Test Resource"))
-    (mcp-server-lib-ert-with-server :tools t :resources t)))
+    (mcp-server-lib-ert-with-server
+      :tools t
+      :resources t)))
 
 
 (ert-deftest mcp-server-lib-test-initialize-old-protocol-version ()
@@ -1241,8 +1187,7 @@ When both are registered, capabilities should include both fields."
          (("protocolVersion" . "2024-11-05")
           ("capabilities" . ,(make-hash-table)))))))))
 
-(ert-deftest mcp-server-lib-test-initialize-missing-protocol-version
-    ()
+(ert-deftest mcp-server-lib-test-initialize-missing-protocol-version ()
   "Test initialize request without protocolVersion field."
   (mcp-server-lib-test--with-request "initialize"
     (mcp-server-lib-test--assert-initialize-success
@@ -1252,9 +1197,7 @@ When both are registered, capabilities should include both fields."
         ("id" . 17)
         ("params" . (("capabilities" . ,(make-hash-table)))))))))
 
-(ert-deftest
-    mcp-server-lib-test-initialize-non-string-protocol-version
-    ()
+(ert-deftest mcp-server-lib-test-initialize-non-string-protocol-version ()
   "Test initialize request with non-string protocolVersion."
   (mcp-server-lib-test--with-request "initialize"
     (mcp-server-lib-test--assert-initialize-success
@@ -1301,13 +1244,11 @@ When both are registered, capabilities should include both fields."
      (json-encode
       `(("jsonrpc" . "2.0")
         ("method" . "initialize") ("id" . 22)
-        ("params" .
-         (("protocolVersion" . "")
-          ("capabilities" . ,(make-hash-table)))))))))
+        ("params"
+         .
+         (("protocolVersion" . "") ("capabilities" . ,(make-hash-table)))))))))
 
-(ert-deftest
-    mcp-server-lib-test-initialize-with-valid-client-capabilities
-    ()
+(ert-deftest mcp-server-lib-test-initialize-with-valid-client-capabilities ()
   "Test initialize request with valid client capabilities."
   (mcp-server-lib-test--with-request "initialize"
     (mcp-server-lib-test--assert-initialize-success
@@ -1325,116 +1266,99 @@ When both are registered, capabilities should include both fields."
 
 (ert-deftest mcp-server-lib-test-register-tool-error-missing-id ()
   "Test that tool registration with missing :id produces an error."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :description "Test tool without ID")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :description "Test tool without ID")
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-error-missing-description
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-missing-description ()
   "Test that tool registration with missing :description produces an error."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "test-tool-no-desc")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "test-tool-no-desc")
+   :type 'error))
 
-(ert-deftest mcp-server-lib-test-register-tool-error-missing-handler
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-missing-handler ()
   "Test that tool registration with non-function handler produces an error."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      "not-a-function"
-      :id "test-tool-bad-handler"
-      :description "Test tool with invalid handler")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            "not-a-function"
+            :id "test-tool-bad-handler"
+            :description "Test tool with invalid handler")
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-error-duplicate-param-description
+(ert-deftest mcp-server-lib-test-register-tool-error-duplicate-param-description
     ()
   "Test that duplicate parameter descriptions cause an error."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--tool-handler-duplicate-param
-      :id "duplicate-param-tool"
-      :description "Tool with duplicate parameter")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--tool-handler-duplicate-param
+            :id "duplicate-param-tool"
+            :description "Tool with duplicate parameter")
+   :type 'error))
 
-(ert-deftest mcp-server-lib-test-register-tool-error-mismatched-param
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-mismatched-param ()
   "Test that parameter names must match function arguments."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--tool-handler-mismatched-param
-      :id "mismatched-param-tool"
-      :description "Tool with mismatched parameter")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--tool-handler-mismatched-param
+            :id "mismatched-param-tool"
+            :description "Tool with mismatched parameter")
+   :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-tool-error-missing-param ()
   "Test that all function parameters must be documented."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--tool-handler-missing-param
-      :id "missing-param-tool"
-      :description "Tool with missing parameter docs")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--tool-handler-missing-param
+            :id "missing-param-tool"
+            :description "Tool with missing parameter docs")
+   :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-tool-error-rest-params ()
   "Test that tools with &rest parameters are rejected."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (let ((err
-           (should-error
-            (mcp-server-lib-register-tool
-             #'mcp-server-lib-test--tool-handler-with-rest
-             :id "rest-param-tool"
-             :description "Tool with rest parameters")
-            :type 'error)))
-      (should
-       (string-match-p
-        "MCP tool handlers do not support &rest parameters"
-        (error-message-string err))))))
+  (let ((err
+         (should-error
+          (funcall
+           mcp-server-lib-test--legacy-register-tool
+           #'mcp-server-lib-test--tool-handler-with-rest
+           :id "rest-param-tool"
+           :description "Tool with rest parameters")
+          :type 'error)))
+    (should
+     (string-match-p
+      "MCP tool handlers do not support &rest parameters"
+      (error-message-string err)))))
 
 (ert-deftest mcp-server-lib-test-register-tool-error-non-string-id ()
   "Test that non-string :id is rejected."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id 42
-      :description "Tool with non-string id")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id 42
+            :description "Tool with non-string id")
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-error-non-string-description
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-non-string-description ()
   "Test that non-string :description is rejected."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "non-string-desc"
-      :description 42)
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "non-string-desc"
+            :description 42)
+   :type 'error))
 
-(ert-deftest mcp-server-lib-test-register-tool-error-non-string-title
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-non-string-title ()
   "Test that non-string :title is rejected."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "non-string-title"
-      :description "Tool with non-string title"
-      :title 42)
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "non-string-title"
+            :description "Tool with non-string title"
+            :title 42)
+   :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-tool-multiline-param ()
   "Test that multi-line parameter descriptions with hyphens parse correctly.
@@ -1444,37 +1368,30 @@ like 'org-id' were incorrectly parsed as new parameter definitions."
       ((#'mcp-server-lib-test--tool-handler-multiline-param
         :id "multiline-param-tool"
         :description "Tool with multi-line parameter description"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-single-tool-param-desc
-      'uri "string" ".*org-headline://.*org-id://.*"))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-single-tool-param-desc
+       'uri "string" ".*org-headline://.*org-id://.*"))))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-error-tab-indented-param
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-tab-indented-param ()
   "Test that tab-indented parameters are rejected.
 Regression test to ensure spaces-only indentation requirement is enforced."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-tool
-   #'mcp-server-lib-test--tool-handler-tab-indented-param
-   :id "tab-test"
-   :description "Tool with tab-indented parameter"))
+      mcp-server-lib-test--legacy-register-tool
+    #'mcp-server-lib-test--tool-handler-tab-indented-param
+    :id "tab-test"
+    :description "Tool with tab-indented parameter"))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-error-orphaned-continuation
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-error-orphaned-continuation ()
   "Test that orphaned continuation lines cause an error.
 Regression test to ensure continuation lines before any parameter
 definition are detected and reported with a clear error message."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-tool
-   #'mcp-server-lib-test--tool-handler-orphaned-continuation
-   :id "orphaned-test"
-   :description "Tool with orphaned continuation"))
+      mcp-server-lib-test--legacy-register-tool
+    #'mcp-server-lib-test--tool-handler-orphaned-continuation
+    :id "orphaned-test"
+    :description "Tool with orphaned continuation"))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-whitespace-around-hyphen
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-whitespace-around-hyphen ()
   "Test that various whitespace around hyphens is handled correctly.
 Regression test to ensure the parser accepts spaces and tabs around
 the hyphen separator in parameter definitions."
@@ -1482,11 +1399,10 @@ the hyphen separator in parameter definitions."
       ((#'mcp-server-lib-test--tool-handler-whitespace-around-hyphen
         :id "whitespace-hyphen-tool"
         :description "Tool with whitespace around hyphens"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("param1" "string" "multiple spaces around hyphen")
-        ("param2" "string" "tab characters around hyphen"))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("param1" "string" "multiple spaces around hyphen")
+         ("param2" "string" "tab characters around hyphen"))))))
 
 (ert-deftest mcp-server-lib-test-register-tool-empty-continuation ()
   "Test that empty continuation lines are handled correctly.
@@ -1496,13 +1412,11 @@ are processed without errors."
       ((#'mcp-server-lib-test--tool-handler-empty-continuation
         :id "empty-continuation-tool"
         :description "Tool with empty continuation line"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-single-tool-param-desc
-      'param1 "string" "^first line second line after empty$"))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-single-tool-param-desc
+       'param1 "string" "^first line second line after empty$"))))
 
-(ert-deftest mcp-server-lib-test-register-tool-multiple-continuations
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-multiple-continuations ()
   "Test that multiple continuation lines are concatenated correctly.
 Regression test to ensure parser handles 3+ continuation lines
 and concatenates them with spaces."
@@ -1510,10 +1424,9 @@ and concatenates them with spaces."
       ((#'mcp-server-lib-test--tool-handler-multiple-continuations
         :id "multiple-continuations-tool"
         :description "Tool with multiple continuation lines"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-single-tool-param-desc
-      'param1 "string" "^line one line two line three line four$"))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-single-tool-param-desc
+       'param1 "string" "^line one line two line three line four$"))))
 
 (ert-deftest mcp-server-lib-test-register-tool-five-space-indent ()
   "Test that 5-space indentation lines are silently ignored.
@@ -1523,12 +1436,9 @@ and continuation 6+) are skipped but parsing continues."
       ((#'mcp-server-lib-test--tool-handler-five-space-indent
         :id "five-space-indent-tool"
         :description "Tool with 5-space indentation"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-single-tool-param-desc
-      'param1
-      "string"
-      "^description but this continuation should work$"))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-single-tool-param-desc
+       'param1 "string" "^description but this continuation should work$"))))
 
 (ert-deftest mcp-server-lib-test-register-tool-special-param-chars ()
   "Test that special characters in parameter names are handled correctly.
@@ -1538,45 +1448,45 @@ like hyphens, underscores, and dots in parameter names."
       ((#'mcp-server-lib-test--tool-handler-special-param-chars
         :id "special-param-chars-tool"
         :description "Tool with special chars in parameter names"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("param-name" "string" "parameter with hyphen")
-        ("param_name" "string" "parameter with underscore")
-        ("param.name" "string" "parameter with dot"))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("param-name" "string" "parameter with hyphen")
+         ("param_name" "string" "parameter with underscore")
+         ("param.name" "string" "parameter with dot"))))))
 
 (ert-deftest mcp-server-lib-test-register-tool-error-duplicate-id ()
   "Test reference counting behavior when registering a tool with duplicate ID.
 With reference counting, duplicate registrations should succeed and increment
 the reference count, returning the original tool definition."
-  (mcp-server-lib-test--with-obsolete-tool-api
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
     (unwind-protect
         (progn
-          (mcp-server-lib-register-tool
-           #'mcp-server-lib-test--return-string
-           :id "duplicate-test"
-           :description "First registration")
+          (funcall mcp-server-lib-test--legacy-register-tool
+                   #'mcp-server-lib-test--return-string
+                   :id "duplicate-test"
+                   :description "First registration")
           (unwind-protect
               (progn
-                (mcp-server-lib-register-tool
-                 #'mcp-server-lib-test--return-string
-                 :id "duplicate-test"
-                 :description "Second registration - should be ignored")
+                (funcall mcp-server-lib-test--legacy-register-tool
+                         #'mcp-server-lib-test--return-string
+                         :id "duplicate-test"
+                         :description "Second registration - should be ignored")
                 ;; Tool should be callable after registrations (ref count = 2).
                 (let ((result
-                       (mcp-server-lib-test--call-tool
-                        "duplicate-test"
-                        1)))
+                       (mcp-server-lib-test--call-tool "duplicate-test" 1)))
                   (mcp-server-lib-test--check-mcp-server-lib-content-format
                    result "test result")))
-            (mcp-server-lib-unregister-tool "duplicate-test"))
+            (funcall mcp-server-lib-test--legacy-unregister-tool
+                     "duplicate-test"))
           ;; After inner unregister (ref count 2 -> 1); tool should still
           ;; be callable because outer registration is still active.
-          (let ((result
-                 (mcp-server-lib-test--call-tool "duplicate-test" 2)))
+          (let ((result (mcp-server-lib-test--call-tool "duplicate-test" 2)))
             (mcp-server-lib-test--check-mcp-server-lib-content-format
              result "test result")))
-      (mcp-server-lib-unregister-tool "duplicate-test"))
+      (funcall mcp-server-lib-test--legacy-unregister-tool "duplicate-test"))
     ;; After outer unregister (ref count 1 -> 0); tool should no longer
     ;; be callable.
     (mcp-server-lib-test--verify-tool-not-found "duplicate-test")))
@@ -1586,123 +1496,106 @@ the reference count, returning the original tool definition."
 Exercises the legacy shim's `:server-id' extraction (which strips
 `:server-id' from the property list before forwarding to the validator)
 and `unregister-tool''s optional SERVER-ID argument."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool)
-                             (obsolete
-                              mcp-server-lib-unregister-tool))
-    (let ((mcp-server-lib-ert-server-id "shim-server"))
-      (mcp-server-lib-ert-with-server
-       :tools nil
-       :resources nil
-       (unwind-protect
-           (progn
-             (mcp-server-lib-register-tool
-              #'mcp-server-lib-test--return-string
-              :id "shim-tool"
-              :description "Tool via obsolete shim with :server-id"
-              :server-id "shim-server")
-             (let ((result
-                    (mcp-server-lib-test--call-tool "shim-tool" 1)))
-               (mcp-server-lib-test--check-mcp-server-lib-content-format
-                result "test result"))
-             (should
-              (mcp-server-lib-unregister-tool
-               "shim-tool" "shim-server"))
-             (mcp-server-lib-test--verify-tool-not-found "shim-tool"))
-         ;; Defensive cleanup if a `should' failed before unregister.
-         (mcp-server-lib-unregister-tool
-          "shim-tool" "shim-server"))))))
+  (let ((mcp-server-lib-ert-server-id "shim-server"))
+    (mcp-server-lib-ert-with-server
+      :tools nil
+      :resources
+      nil
+      (unwind-protect
+          (progn
+            (funcall mcp-server-lib-test--legacy-register-tool
+                     #'mcp-server-lib-test--return-string
+                     :id "shim-tool"
+                     :description "Tool via obsolete shim with :server-id"
+                     :server-id "shim-server")
+            (let ((result (mcp-server-lib-test--call-tool "shim-tool" 1)))
+              (mcp-server-lib-test--check-mcp-server-lib-content-format
+               result "test result"))
+            (should
+             (funcall mcp-server-lib-test--legacy-unregister-tool
+                      "shim-tool"
+                      "shim-server"))
+            (mcp-server-lib-test--verify-tool-not-found "shim-tool"))
+        ;; Defensive cleanup if a `should' failed before unregister.
+        (funcall mcp-server-lib-test--legacy-unregister-tool
+                 "shim-tool"
+                 "shim-server")))))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-duplicate-server-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-duplicate-server-id-rejected ()
   "Duplicate `:server-id' in obsolete `register-tool' shim is rejected.
 The previous implementation silently used the first `:server-id' and
 discarded subsequent occurrences via `plist-remove'."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool)
-                             (obsolete
-                              mcp-server-lib-unregister-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :server-id "dup-sid-first"
-      :id "dup-sid-tool"
-      :description "d"
-      :server-id "dup-sid-second")
-     :type 'error)
-    ;; Rejection must leave no orphan tool under either server-id.
-    (should-not
-     (mcp-server-lib-unregister-tool "dup-sid-tool" "dup-sid-first"))
-    (should-not
-     (mcp-server-lib-unregister-tool
-      "dup-sid-tool" "dup-sid-second"))))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :server-id "dup-sid-first"
+            :id "dup-sid-tool"
+            :description "d"
+            :server-id "dup-sid-second")
+   :type 'error)
+  ;; Rejection must leave no orphan tool under either server-id.
+  (should-not
+   (funcall mcp-server-lib-test--legacy-unregister-tool
+            "dup-sid-tool"
+            "dup-sid-first"))
+  (should-not
+   (funcall mcp-server-lib-test--legacy-unregister-tool
+            "dup-sid-tool"
+            "dup-sid-second")))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-trailing-server-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-trailing-server-id-rejected ()
   "Trailing `:server-id' with no value in obsolete `register-tool' is rejected.
 The previous implementation silently defaulted the server-id to
 \"default\" because `plist-get' returned nil for the dangling key."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool)
-                             (obsolete
-                              mcp-server-lib-unregister-tool))
-    (unwind-protect
-        (should-error
-         (mcp-server-lib-register-tool
-          #'mcp-server-lib-test--return-string
-          :id "trail-sid-tool"
-          :description "d"
-          :server-id)
-         :type 'error)
-      (mcp-server-lib-unregister-tool "trail-sid-tool"))))
+  (unwind-protect
+      (should-error
+       (funcall mcp-server-lib-test--legacy-register-tool
+                #'mcp-server-lib-test--return-string
+                :id "trail-sid-tool"
+                :description "d"
+                :server-id)
+       :type 'error)
+    (funcall mcp-server-lib-test--legacy-unregister-tool "trail-sid-tool")))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-non-string-server-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-non-string-server-id-rejected ()
   "Non-string `:server-id' in obsolete `register-tool' shim is rejected.
 The previous implementation silently used the non-string value as a
 hash key, creating an orphan registration unreachable via the stdio
 transport (which passes string server-ids) and capable of crashing
 `mcp-server-lib-describe-setup' (whose `string<' sort errors on
 numeric keys)."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "non-str-sid-tool"
-      :description "d"
-      :server-id 42)
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "non-str-sid-tool"
+            :description "d"
+            :server-id 42)
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-duplicate-property-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-duplicate-property-rejected ()
   "Duplicate property key in obsolete `register-tool' shim is rejected.
 Mirrors the bundled `register-server' contract: a re-added
 `:description' would otherwise silently keep the first value via
 `plist-get'."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "dup-desc-tool"
-      :description "first"
-      :description "second")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "dup-desc-tool"
+            :description "first"
+            :description "second")
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-tool-unknown-property-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-tool-unknown-property-rejected ()
   "Unknown property key in obsolete `register-tool' shim is rejected.
 Mirrors the bundled `register-server' contract: a typo'd key would
 otherwise be silently ignored."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (should-error
-     (mcp-server-lib-register-tool
-      #'mcp-server-lib-test--return-string
-      :id "unknown-prop-tool"
-      :description "d"
-      :typo "x")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-tool
+            #'mcp-server-lib-test--return-string
+            :id "unknown-prop-tool"
+            :description "d"
+            :typo "x")
+   :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-tool-bytecode ()
   "Test schema generation for a handler loaded as bytecode.
@@ -1710,8 +1603,7 @@ This test verifies that MCP can correctly extract parameter information
 from a function loaded from bytecode rather than interpreted elisp."
   (require 'bytecomp)
   (let* ((source-file
-          (expand-file-name
-           "mcp-server-lib-bytecode-handler-test.el"))
+          (expand-file-name "mcp-server-lib-bytecode-handler-test.el"))
          (bytecode-file (byte-compile-dest-file source-file)))
     (should (byte-compile-file source-file))
 
@@ -1734,104 +1626,99 @@ from a function loaded from bytecode rather than interpreted elisp."
 (ert-deftest mcp-server-lib-test-unregister-tool ()
   "Test that `mcp-server-lib-unregister-tool' removes a tool correctly."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :tools
-     `((mcp-server-lib-test--return-string
-        :id ,mcp-server-lib-test--unregister-tool-id
-        :description "Tool for unregister test"))
-     ;; Verify tool is registered and callable.
-     (mcp-server-lib-test--verify-tool-list-request
-      `((,mcp-server-lib-test--unregister-tool-id
-         .
-         ((description . "Tool for unregister test")
-          (inputSchema . ((type . "object")))))))
-     (let ((result
-            (mcp-server-lib-test--call-tool
-             mcp-server-lib-test--unregister-tool-id
-             44)))
-       (mcp-server-lib-test--check-mcp-server-lib-content-format
-        result "test result"))
-     ;; Unregister via the narrow (obsolete) API; verify return value
-     ;; and that the tool is gone.
-     (with-suppressed-warnings ((obsolete
-                                 mcp-server-lib-unregister-tool))
-       (should
-        (mcp-server-lib-unregister-tool
-         mcp-server-lib-test--unregister-tool-id)))
-     (mcp-server-lib-test--verify-tool-list-request '())
-     (mcp-server-lib-test--verify-tool-not-found
-      mcp-server-lib-test--unregister-tool-id))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :tools
+      `((mcp-server-lib-test--return-string
+         :id ,mcp-server-lib-test--unregister-tool-id
+         :description "Tool for unregister test"))
+      ;; Verify tool is registered and callable.
+      (mcp-server-lib-test--verify-tool-list-request
+       `((,mcp-server-lib-test--unregister-tool-id
+          .
+          ((description . "Tool for unregister test")
+           (inputSchema . ((type . "object")))))))
+      (let ((result
+             (mcp-server-lib-test--call-tool
+              mcp-server-lib-test--unregister-tool-id
+              44)))
+        (mcp-server-lib-test--check-mcp-server-lib-content-format
+         result "test result"))
+      ;; Unregister via the narrow (obsolete) API; verify return value
+      ;; and that the tool is gone.
+      (should
+       (funcall mcp-server-lib-test--legacy-unregister-tool
+                mcp-server-lib-test--unregister-tool-id))
+      (mcp-server-lib-test--verify-tool-list-request '())
+      (mcp-server-lib-test--verify-tool-not-found
+       mcp-server-lib-test--unregister-tool-id))))
 
 (ert-deftest mcp-server-lib-test-unregister-tool-nonexistent ()
   "Test that `mcp-server-lib-unregister-tool' returns nil for missing tools."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-unregister-tool))
-    (mcp-server-lib-test--with-server
-      :tools
-      '((mcp-server-lib-test--return-string
-         :id "test-other"
-         :description "Other test tool"))
-      (should-not
-       (mcp-server-lib-unregister-tool "nonexistent-tool")))))
+  (mcp-server-lib-test--with-server
+    :tools
+    '((mcp-server-lib-test--return-string
+       :id "test-other"
+       :description "Other test tool"))
+    (should-not
+     (funcall mcp-server-lib-test--legacy-unregister-tool "nonexistent-tool"))))
 
 (ert-deftest mcp-server-lib-test-unregister-tool-when-no-tools ()
   "Test `mcp-server-lib-unregister-tool' when no tools are registered."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-unregister-tool))
-    (should-not (mcp-server-lib-unregister-tool "any-tool"))))
+  (should-not (funcall mcp-server-lib-test--legacy-unregister-tool "any-tool")))
 
 (ert-deftest mcp-server-lib-test-unregister-tool-nonexistent-server ()
   "Test that unregistering from non-existent server-id returns nil."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-unregister-tool))
-    (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     (mcp-server-lib-test--with-server
-       :id "server-a"
-       :tools
-       '((mcp-server-lib-test--return-string
-          :id "test-tool"
-          :description "Test tool"))
-       ;; Try to unregister from a different server - should return nil
-       (should-not
-        (mcp-server-lib-unregister-tool "test-tool" "server-b"))
-       ;; Verify tool is still registered in server-a
-       (should
-        (= 1 (length (mcp-server-lib-test--get-tool-list))))))))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :id "server-a"
+      :tools
+      '((mcp-server-lib-test--return-string
+         :id "test-tool"
+         :description "Test tool"))
+      ;; Try to unregister from a different server - should return nil
+      (should-not
+       (funcall mcp-server-lib-test--legacy-unregister-tool
+                "test-tool"
+                "server-b"))
+      ;; Verify tool is still registered in server-a
+      (should (= 1 (length (mcp-server-lib-test--get-tool-list)))))))
 
-(ert-deftest
-    mcp-server-lib-test-unregister-tool-returns-t-on-decrement
-    ()
+(ert-deftest mcp-server-lib-test-unregister-tool-returns-t-on-decrement ()
   "`mcp-server-lib-unregister-tool' returns t when ref-count is decremented.
 A non-removing call (entry still registered because its reference count
 was greater than one) must return t, matching the docstring contract
 that t means the tool was found."
-  (mcp-server-lib-test--with-obsolete-tool-api
-    (mcp-server-lib-register-tool
-     #'mcp-server-lib-test--return-string
-     :id "rc-tool"
-     :description "d")
-    (mcp-server-lib-register-tool
-     #'mcp-server-lib-test--return-string
-     :id "rc-tool"
-     :description "d")
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
+    (funcall mcp-server-lib-test--legacy-register-tool
+             #'mcp-server-lib-test--return-string
+             :id "rc-tool"
+             :description "d")
+    (funcall mcp-server-lib-test--legacy-register-tool
+             #'mcp-server-lib-test--return-string
+             :id "rc-tool"
+             :description "d")
     ;; ref-count 2 -> 1: returns t even though entry remains.
-    (should (mcp-server-lib-unregister-tool "rc-tool"))
+    (should (funcall mcp-server-lib-test--legacy-unregister-tool "rc-tool"))
     (mcp-server-lib-test--check-mcp-server-lib-content-format
      (mcp-server-lib-test--call-tool "rc-tool" 1) "test result")
     ;; ref-count 1 -> 0: returns t, entry removed.
-    (should (mcp-server-lib-unregister-tool "rc-tool"))
+    (should (funcall mcp-server-lib-test--legacy-unregister-tool "rc-tool"))
     ;; Entry gone: returns nil.
-    (should-not (mcp-server-lib-unregister-tool "rc-tool"))))
+    (should-not
+     (funcall mcp-server-lib-test--legacy-unregister-tool "rc-tool"))))
 
 ;;; `mcp-server-lib-register-server' tests
 
-(ert-deftest
-    mcp-server-lib-test-register-server-serverinfo-name-and-version
-    ()
+(ert-deftest mcp-server-lib-test-register-server-serverinfo-name-and-version ()
   "Initialize reports the registered :name and :version in serverInfo.
 The :version is the server's own version, distinct from the MCP
 `protocolVersion' (which the assertion checks separately)."
@@ -1841,13 +1728,12 @@ The :version is the server's own version, distinct from the MCP
     :version
     "2.5.0"
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     :name "My Server"
-     :version "2.5.0")))
+      :tools nil
+      :resources nil
+      :name "My Server"
+      :version "2.5.0")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-serverinfo-name-defaults-to-id
+(ert-deftest mcp-server-lib-test-register-server-serverinfo-name-defaults-to-id
     ()
   "Without :name, serverInfo.name defaults to the server :id."
   (mcp-server-lib-test--with-server
@@ -1855,10 +1741,10 @@ The :version is the server's own version, distinct from the MCP
     :version
     "1.2.3"
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     :name "srv-id-as-name"
-     :version "1.2.3")))
+      :tools nil
+      :resources nil
+      :name "srv-id-as-name"
+      :version "1.2.3")))
 
 (ert-deftest mcp-server-lib-test-register-server-version-defaults ()
   "Without :version, serverInfo.version defaults to the library default.
@@ -1868,14 +1754,12 @@ defaulting test wrapper) so the library default is exercised."
       (progn
         (mcp-server-lib-register-server :id "default")
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources nil
-         :version mcp-server-lib-default-server-version))
+          :tools nil
+          :resources nil
+          :version mcp-server-lib-default-server-version))
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-initialize-legacy-only-serverinfo-defaults
-    ()
+(ert-deftest mcp-server-lib-test-initialize-legacy-only-serverinfo-defaults ()
   "Legacy-only registration still yields non-null serverInfo name/version.
 A server configured purely through the obsolete
 `mcp-server-lib-register-tool' has no bundled metadata record, yet
@@ -1883,28 +1767,26 @@ A server configured purely through the obsolete
 version -- never JSON null.  Also pins the documented
 `mcp-server-lib-server-registered-p' contract that a legacy-only server
 has no record and so reports as not registered."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (let ((mcp-server-lib-ert-server-id "legacy-only-srv"))
-      (unwind-protect
-          (progn
-            (mcp-server-lib-register-tool
-             #'mcp-server-lib-test--return-string
-             :id "legacy-tool"
-             :description "Tool via obsolete shim"
-             :server-id "legacy-only-srv")
-            (should-not
-             (mcp-server-lib-server-registered-p "legacy-only-srv"))
-            (unwind-protect
-                (progn
-                  (mcp-server-lib-start)
-                  (mcp-server-lib-ert-assert-initialize-result
-                   (mcp-server-lib-ert--get-initialize-result)
-                   t
-                   nil
-                   :name "legacy-only-srv"
-                   :version mcp-server-lib-default-server-version))
-              (mcp-server-lib-stop)))
-        (mcp-server-lib-unregister-server "legacy-only-srv")))))
+  (let ((mcp-server-lib-ert-server-id "legacy-only-srv"))
+    (unwind-protect
+        (progn
+          (funcall mcp-server-lib-test--legacy-register-tool
+                   #'mcp-server-lib-test--return-string
+                   :id "legacy-tool"
+                   :description "Tool via obsolete shim"
+                   :server-id "legacy-only-srv")
+          (should-not (mcp-server-lib-server-registered-p "legacy-only-srv"))
+          (unwind-protect
+              (progn
+                (mcp-server-lib-start)
+                (mcp-server-lib-ert-assert-initialize-result
+                 (mcp-server-lib-ert--get-initialize-result)
+                 t
+                 nil
+                 :name "legacy-only-srv"
+                 :version mcp-server-lib-default-server-version))
+            (mcp-server-lib-stop)))
+      (mcp-server-lib-unregister-server "legacy-only-srv"))))
 
 (ert-deftest mcp-server-lib-test-server-registered-p ()
   "`mcp-server-lib-server-registered-p' reflects the server record lifecycle.
@@ -1919,23 +1801,16 @@ record registered via `mcp-server-lib-register-server' is live."
         (should-not (mcp-server-lib-server-registered-p "reg-p-srv")))
     (mcp-server-lib-unregister-server "reg-p-srv")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-version-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-non-string-version-rejected ()
   "Non-string :version signals an error."
   (should-error
    (mcp-server-lib-register-server :id "bad-version" :version 42)
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-name-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-non-string-name-rejected ()
   "Non-string :name signals an error."
   (should-error
-   (mcp-server-lib-register-server
-    :id "bad-name"
-    :name 42
-    :version "1.0.0")
+   (mcp-server-lib-register-server :id "bad-name" :name 42 :version "1.0.0")
    :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-server-emits-instructions ()
@@ -1945,9 +1820,9 @@ record registered via `mcp-server-lib-register-server' is live."
     :instructions
     "Test instructions string."
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     :instructions "Test instructions string.")))
+      :tools nil
+      :resources nil
+      :instructions "Test instructions string.")))
 
 (ert-deftest mcp-server-lib-test-register-server-default-id ()
   "Without :id, register-server registers under \"default\"."
@@ -1955,18 +1830,18 @@ record registered via `mcp-server-lib-register-server' is live."
     :instructions
     "From default."
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     :instructions "From default.")))
+      :tools nil
+      :resources nil
+      :instructions "From default.")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-no-instructions-omits-field
-    ()
+(ert-deftest mcp-server-lib-test-register-server-no-instructions-omits-field ()
   "Without :instructions, register-server leaves initialize without the field."
   (mcp-server-lib-test--with-server
     :id
     "default"
-    (mcp-server-lib-ert-with-server :tools nil :resources nil)))
+    (mcp-server-lib-ert-with-server
+      :tools nil
+      :resources nil)))
 
 (ert-deftest
     mcp-server-lib-test-ert-with-server-auto-register-forwards-instructions
@@ -1975,9 +1850,9 @@ record registered via `mcp-server-lib-register-server' is live."
 A caller that supplies :instructions without pre-registering a server still
 sees the field in the initialize result."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   :instructions "Auto-registered instructions."))
+    :tools nil
+    :resources nil
+    :instructions "Auto-registered instructions."))
 
 (ert-deftest
     mcp-server-lib-test-register-server-empty-call-requires-paired-unregister
@@ -1992,14 +1867,13 @@ removes them (record gone)."
   (unwind-protect
       (progn
         (mcp-server-lib-test--register-server)
-        (mcp-server-lib-test--register-server
-         :instructions "Persisted.")
+        (mcp-server-lib-test--register-server :instructions "Persisted.")
         ;; Ref-count 2 -> 1: record still alive, instructions visible.
         (mcp-server-lib-unregister-server "default")
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources nil
-         :instructions "Persisted.")
+          :tools nil
+          :resources nil
+          :instructions "Persisted.")
         ;; Ref-count 1 -> 0: record gone.
         (mcp-server-lib-test--unregister-default-assert-no-instructions))
     (mcp-server-lib-unregister-server "default")
@@ -2013,20 +1887,20 @@ removes them (record gone)."
     :id "default"
     :instructions
     nil
-    (mcp-server-lib-ert-with-server :tools nil :resources nil)))
+    (mcp-server-lib-ert-with-server
+      :tools nil
+      :resources nil)))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-empty-string-instructions
-    ()
+(ert-deftest mcp-server-lib-test-register-server-empty-string-instructions ()
   "Empty-string :instructions is accepted and emitted as-is."
   (mcp-server-lib-test--with-server
     :id "default"
     :instructions
     ""
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     :instructions "")))
+      :tools nil
+      :resources nil
+      :instructions "")))
 
 (ert-deftest mcp-server-lib-test-register-server-last-writer-wins ()
   "Calling register-server twice replaces the prior :instructions."
@@ -2039,12 +1913,11 @@ removes them (record gone)."
       :instructions
       "Second."
       (mcp-server-lib-ert-with-server
-       :tools nil
-       :resources nil
-       :instructions "Second."))))
+        :tools nil
+        :resources nil
+        :instructions "Second."))))
 
-(ert-deftest mcp-server-lib-test-register-server-per-server-isolation
-    ()
+(ert-deftest mcp-server-lib-test-register-server-per-server-isolation ()
   "Each server-id gets its own :instructions in initialize."
   (mcp-server-lib-test--with-server
     :id "server-a"
@@ -2072,26 +1945,23 @@ absent in the `initialize' response by default."
   (should-error
    (mcp-server-lib-test--register-server :instructions value)
    :type 'error)
-  (mcp-server-lib-ert-with-server :tools nil :resources nil))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources nil))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-instructions-integer
+(ert-deftest mcp-server-lib-test-register-server-non-string-instructions-integer
     ()
   "Integer :instructions signals an error."
   (mcp-server-lib-test--assert-invalid-instructions 42))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-instructions-symbol
+(ert-deftest mcp-server-lib-test-register-server-non-string-instructions-symbol
     ()
   "Symbol :instructions signals an error."
   (mcp-server-lib-test--assert-invalid-instructions 'foo))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-instructions-list
-    ()
+(ert-deftest mcp-server-lib-test-register-server-non-string-instructions-list ()
   "List :instructions signals an error."
-  (mcp-server-lib-test--assert-invalid-instructions
-   '("not a string")))
+  (mcp-server-lib-test--assert-invalid-instructions '("not a string")))
 
 (ert-deftest mcp-server-lib-test-register-server-empty-bundle ()
   "Bundle with empty :tools and :resources registers nothing."
@@ -2102,10 +1972,10 @@ absent in the `initialize' response by default."
          :tools '()
          :resources '())
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources
-         nil
-         (mcp-server-lib-test--verify-list-counts "default" 0 0 0)))
+          :tools nil
+          :resources
+          nil
+          (mcp-server-lib-test--verify-list-counts "default" 0 0 0)))
     (mcp-server-lib-unregister-server "default")))
 
 (ert-deftest mcp-server-lib-test-register-server-tools-only ()
@@ -2122,33 +1992,28 @@ absent in the `initialize' response by default."
             :id "tool-b"
             :description "Tool B")))
         (mcp-server-lib-ert-with-server
-         :tools t
-         :resources nil
-         (should
-          (= 2 (length (mcp-server-lib-test--get-tool-list))))))
+          :tools t
+          :resources
+          nil
+          (should (= 2 (length (mcp-server-lib-test--get-tool-list))))))
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest mcp-server-lib-test-register-server-resources-only-direct
-    ()
+(ert-deftest mcp-server-lib-test-register-server-resources-only-direct ()
   "Bundled :resources registers direct (non-template) resources."
   (unwind-protect
       (progn
         (mcp-server-lib-test--register-server
          :id "default"
          :resources
-         '(("test://r1"
-            mcp-server-lib-test--return-string
-            :name "R1")))
+         '(("test://r1" mcp-server-lib-test--return-string :name "R1")))
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources
-         t
-         (mcp-server-lib-test--verify-list-counts "default" 0 1 0)))
+          :tools nil
+          :resources
+          t
+          (mcp-server-lib-test--verify-list-counts "default" 0 1 0)))
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-resources-only-template
-    ()
+(ert-deftest mcp-server-lib-test-register-server-resources-only-template ()
   "Bundled :resources auto-detects template URIs."
   (unwind-protect
       (progn
@@ -2159,15 +2024,13 @@ absent in the `initialize' response by default."
             mcp-server-lib-test--return-string
             :name "Template")))
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources
-         t
-         (mcp-server-lib-test--verify-list-counts "default" 0 0 1)))
+          :tools nil
+          :resources
+          t
+          (mcp-server-lib-test--verify-list-counts "default" 0 0 1)))
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-cross-server-id-isolation
-    ()
+(ert-deftest mcp-server-lib-test-register-server-cross-server-id-isolation ()
   "Two bundled `register-server' calls under different ids isolate.
 Each server-id sees only the tools registered under it."
   (unwind-protect
@@ -2195,15 +2058,13 @@ Each server-id sees only the tools registered under it."
             (should (= 1 (length tools)))
             (should
              (string=
-              "tool-a"
-              (mcp-server-lib-test--tool-name (aref tools 0)))))
+              "tool-a" (mcp-server-lib-test--tool-name (aref tools 0)))))
           (let* ((mcp-server-lib-ert-server-id "server-b")
                  (tools (mcp-server-lib-test--get-tool-list)))
             (should (= 1 (length tools)))
             (should
              (string=
-              "tool-b"
-              (mcp-server-lib-test--tool-name (aref tools 0)))))))
+              "tool-b" (mcp-server-lib-test--tool-name (aref tools 0)))))))
     (mcp-server-lib-unregister-server "server-a")
     (mcp-server-lib-unregister-server "server-b")))
 
@@ -2223,10 +2084,10 @@ Each server-id sees only the tools registered under it."
             mcp-server-lib-test--return-string
             :name "Template")))
         (mcp-server-lib-ert-with-server
-         :tools t
-         :resources
-         t
-         (mcp-server-lib-test--verify-list-counts "default" 1 1 1)))
+          :tools t
+          :resources
+          t
+          (mcp-server-lib-test--verify-list-counts "default" 1 1 1)))
     (mcp-server-lib-unregister-server "default")))
 
 (ert-deftest mcp-server-lib-test-register-server-atomicity ()
@@ -2235,16 +2096,13 @@ Each server-id sees only the tools registered under it."
    (mcp-server-lib-test--register-server
     :id "default"
     :tools
-    '((mcp-server-lib-test--return-string
-       :id "valid"
-       :description "Valid")
+    '((mcp-server-lib-test--return-string :id "valid" :description "Valid")
       ("not-a-function" :id "invalid" :description "Invalid")))
    :type 'error)
   ;; Nothing should be registered; metadata also untouched.
   (mcp-server-lib-test--verify-default-server-empty))
 
-(ert-deftest mcp-server-lib-test-register-server-atomicity-resources
-    ()
+(ert-deftest mcp-server-lib-test-register-server-atomicity-resources ()
   "Invalid spec in :resources aborts the call; no state is mutated."
   (should-error
    (mcp-server-lib-test--register-server
@@ -2268,9 +2126,7 @@ neither tools nor resources are partially registered."
    :type 'error)
   (mcp-server-lib-test--verify-default-server-empty))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-atomicity-schema-error
-    ()
+(ert-deftest mcp-server-lib-test-register-server-atomicity-schema-error ()
   "Tool error inside `--generate-schema-from-function' aborts the bundle.
 The error is raised by a function called from
 `mcp-server-lib--build-tool-entry', which runs before any state
@@ -2283,18 +2139,14 @@ atomicity for the schema-error branch."
    (mcp-server-lib-test--register-server
     :id "default"
     :tools
-    '((mcp-server-lib-test--return-string
-       :id "valid"
-       :description "Valid")
+    '((mcp-server-lib-test--return-string :id "valid" :description "Valid")
       (mcp-server-lib-test--tool-handler-with-rest
        :id "bad-schema"
        :description "Has &rest parameters")))
    :type 'error)
   (mcp-server-lib-test--verify-default-server-empty))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-atomicity-template-error
-    ()
+(ert-deftest mcp-server-lib-test-register-server-atomicity-template-error ()
   "Resource whose error fires inside `--parse-uri-template' aborts the bundle.
 Symmetric to the schema-error guard above, but for the resource path:
 the invalid template (variable name starting with a digit) is rejected
@@ -2305,17 +2157,14 @@ earlier valid resource must NOT be registered."
    (mcp-server-lib-test--register-server
     :id "default"
     :resources
-    '(("test://valid"
-       mcp-server-lib-test--return-string
-       :name "Valid")
+    '(("test://valid" mcp-server-lib-test--return-string :name "Valid")
       ("test://{1bad}"
        mcp-server-lib-test--return-string
        :name "Bad template")))
    :type 'error)
   (mcp-server-lib-test--verify-default-server-empty))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-atomicity-preserves-prior-state
+(ert-deftest mcp-server-lib-test-register-server-atomicity-preserves-prior-state
     ()
   "Failed `register-server' call leaves previously-registered state intact.
 Verifies the strongest atomicity property: :instructions, tools, and
@@ -2337,20 +2186,18 @@ ref-count 1 and stay listed."
     ;; Prior state must be intact: instructions value, one tool,
     ;; one resource.
     (mcp-server-lib-ert-with-server
-     :tools t
-     :resources t
-     :instructions
-     "Prior instructions."
-     (mcp-server-lib-test--verify-list-counts "default" 1 1 0))
+      :tools t
+      :resources t
+      :instructions
+      "Prior instructions."
+      (mcp-server-lib-test--verify-list-counts "default" 1 1 0))
     ;; Re-register the prior bundle: ref-counts go to 2.  Two
     ;; unregister-server calls then bring them to 0; any bump
     ;; introduced by the failing call would leave the corresponding
     ;; entry at ref-count 1 and still listed.
     (mcp-server-lib-test--reregister-and-tear-down prior-bundle)))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-atomicity-preserves-prior-state-resource-error
-    ()
+(ert-deftest mcp-server-lib-test-register-server-atomicity-on-resource-error ()
   "Symmetric to `atomicity-preserves-prior-state'; bad spec is in :resources.
 The failing :resources includes a valid
 entry that overlaps the prior URI before the invalid entry: under an
@@ -2370,11 +2217,11 @@ below at ref-count 1 and stay listed."
         ("test://invalid" "not-a-function" :name "Invalid handler")))
      :type 'error)
     (mcp-server-lib-ert-with-server
-     :tools t
-     :resources t
-     :instructions
-     "Prior instructions."
-     (mcp-server-lib-test--verify-list-counts "default" 1 1 0))
+      :tools t
+      :resources t
+      :instructions
+      "Prior instructions."
+      (mcp-server-lib-test--verify-list-counts "default" 1 1 0))
     (mcp-server-lib-test--reregister-and-tear-down prior-bundle)))
 
 (ert-deftest
@@ -2387,9 +2234,7 @@ torn down (initialize must omit `instructions').  A regression that
 bumps the record's ref-count during the failing call would leave the
 record at ref-count 1, and initialize would still emit the prior
 `:instructions' value."
-  (mcp-server-lib-test--register-server
-   :id "default"
-   :instructions "Sticky.")
+  (mcp-server-lib-test--register-server :id "default" :instructions "Sticky.")
   (should-error
    (mcp-server-lib-test--register-server
     :id "default"
@@ -2401,8 +2246,7 @@ record at ref-count 1, and initialize would still emit the prior
   ;; 2 -> 1, record persists with :instructions intact.
   (mcp-server-lib-test--unregister-default-assert-no-instructions))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tool-inner-server-id-rejected
+(ert-deftest mcp-server-lib-test-register-server-tool-inner-server-id-rejected
     ()
   "Tool spec containing :server-id is rejected.
 The bundled API has no per-entry server-id; the outer :id of
@@ -2418,8 +2262,7 @@ the same generic unknown-property path as any other unaccepted key."
        :server-id "other")))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tool-unknown-property-rejected
+(ert-deftest mcp-server-lib-test-register-server-tool-unknown-property-rejected
     ()
   "Tool spec containing an unknown property key is rejected."
   (should-error
@@ -2446,9 +2289,7 @@ the same generic unknown-property path as any other unaccepted key."
        :read-only "yes")))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tool-bad-param-schemas
-    ()
+(ert-deftest mcp-server-lib-test-register-server-tool-bad-param-schemas ()
   "Tool spec with a malformed `:param-schemas' value is rejected.
 Each case is (PARAM-SCHEMAS REGEXP): REGEXP must match the error."
   (pcase-dolist (`(,param-schemas ,regexp)
@@ -2458,22 +2299,16 @@ Each case is (PARAM-SCHEMAS REGEXP): REGEXP must match the error."
                     ".before. in :param-schemas not in")
                    ((("&optional" (type . "null")))
                     ".&optional. in :param-schemas not in")
-                   ((("after" (type . "null"))
-                     ("after" (type . "string")))
+                   ((("after" (type . "null")) ("after" (type . "string")))
                     "Duplicate parameter .after.")
-                   ((("after"))
-                    "for .after. must be a non-empty alist")
+                   ((("after")) "for .after. must be a non-empty alist")
                    ((("after" . "null"))
                     "for .after. must be a non-empty alist")
-                   ((("after" "null"))
-                    "for .after. must be a non-empty alist")
+                   ((("after" "null")) "for .after. must be a non-empty alist")
                    ((("after" (type . "null") (description . "d")))
                     "for .after. must not set description")
-                   ((("after" (42 . "x")))
-                    "for .after. is not JSON-encodable")
-                   ((("fields"
-                      (type . "array")
-                      (items . ((7 . "x")))))
+                   ((("after" (42 . "x"))) "for .after. is not JSON-encodable")
+                   ((("fields" (type . "array") (items . ((7 . "x")))))
                     "for .fields. is not JSON-encodable")
                    ((("after" (type . 42)))
                     "for .after. has an invalid type: 42")
@@ -2536,32 +2371,24 @@ Like the tool variant: a bundle has no per-entry server-id, so
     ()
   "Unknown top-level property in `mcp-server-lib-register-server' is rejected."
   (should-error
-   (mcp-server-lib-test--register-server
-    :id "default"
-    :isntructions "typo")
+   (mcp-server-lib-test--register-server :id "default" :isntructions "typo")
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-ert-with-server-unknown-keyword-rejected
-    ()
+(ert-deftest mcp-server-lib-test-ert-with-server-unknown-keyword-rejected ()
   "Unknown keyword in `mcp-server-lib-ert-with-server' is rejected.
 Rejection happens at macro-expansion time."
   (should-error
    (macroexpand '(mcp-server-lib-ert-with-server :tols t (should t)))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-ert-with-server-trailing-keyword-rejected
-    ()
+(ert-deftest mcp-server-lib-test-ert-with-server-trailing-keyword-rejected ()
   "Trailing keyword to `mcp-server-lib-ert-with-server' is rejected.
 Rejection happens at macro-expansion time."
   (should-error
    (macroexpand '(mcp-server-lib-ert-with-server :tools))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-ert-with-server-keyword-as-value-rejected
-    ()
+(ert-deftest mcp-server-lib-test-ert-with-server-keyword-as-value-rejected ()
   "Keyword in value position to `mcp-server-lib-ert-with-server' is rejected.
 Rejection happens at macro-expansion time."
   (should-error
@@ -2569,9 +2396,7 @@ Rejection happens at macro-expansion time."
     '(mcp-server-lib-ert-with-server :tools :resources t (should t)))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-top-level-server-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-top-level-server-id-rejected ()
   "Top-level `:server-id' in `mcp-server-lib-register-server' is rejected.
 The bundled API uses `:id'; `:server-id' is rejected via the same
 generic unknown-property path as any other unaccepted key."
@@ -2579,8 +2404,7 @@ generic unknown-property path as any other unaccepted key."
    (mcp-server-lib-test--register-server :server-id "x")
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tool-odd-length-plist-rejected
+(ert-deftest mcp-server-lib-test-register-server-tool-odd-length-plist-rejected
     ()
   "Tool spec with odd-length property list is rejected.
 A trailing key with no value (e.g. `:read-only' missing the value)
@@ -2590,10 +2414,7 @@ the user's likely intent."
    (mcp-server-lib-test--register-server
     :id "default"
     :tools
-    '((mcp-server-lib-test--return-string
-       :id "t"
-       :description "d"
-       :read-only)))
+    '((mcp-server-lib-test--return-string :id "t" :description "d" :read-only)))
    :type 'error))
 
 (ert-deftest
@@ -2629,8 +2450,7 @@ instead."
               .
               junk)))
           :type 'error)))
-    (should
-     (string-match-p "proper list" (error-message-string err)))))
+    (should (string-match-p "proper list" (error-message-string err)))))
 
 (ert-deftest
     mcp-server-lib-test-register-server-resource-odd-length-plist-rejected
@@ -2640,10 +2460,7 @@ instead."
    (mcp-server-lib-test--register-server
     :id "default"
     :resources
-    '(("test://r"
-       mcp-server-lib-test--return-string
-       :name "r"
-       :description)))
+    '(("test://r" mcp-server-lib-test--return-string :name "r" :description)))
    :type 'error))
 
 (ert-deftest
@@ -2669,15 +2486,9 @@ instead."
           (mcp-server-lib-test--register-server
            :id "default"
            :resources
-           '(("test://r"
-              mcp-server-lib-test--return-string
-              :name
-              "r"
-              .
-              junk)))
+           '(("test://r" mcp-server-lib-test--return-string :name "r" . junk)))
           :type 'error)))
-    (should
-     (string-match-p "proper list" (error-message-string err)))))
+    (should (string-match-p "proper list" (error-message-string err)))))
 
 (ert-deftest
     mcp-server-lib-test-register-server-top-level-odd-length-plist-rejected
@@ -2695,26 +2506,19 @@ existing `:instructions' (treated as explicit nil)."
   "Top-level register-server duplicate property key is rejected.
 For example `(:id \"a\" :id \"b\")' would otherwise silently drop the
 second value (`plist-get' returns the first match)."
-  (should-error
-   (mcp-server-lib-register-server :id "a" :id "b")
-   :type 'error))
+  (should-error (mcp-server-lib-register-server :id "a" :id "b") :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-duplicate-tool-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-duplicate-tool-id-rejected ()
   "Two tool specs with the same :id are rejected in validation."
   (should-error
    (mcp-server-lib-test--register-server
     :id "default"
     :tools
     '((mcp-server-lib-test--return-string :id "same" :description "A")
-      (mcp-server-lib-test--return-string
-       :id "same"
-       :description "B")))
+      (mcp-server-lib-test--return-string :id "same" :description "B")))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-duplicate-resource-uri-rejected
+(ert-deftest mcp-server-lib-test-register-server-duplicate-resource-uri-rejected
     ()
   "Two resource specs with the same URI are rejected in validation."
   (should-error
@@ -2725,45 +2529,32 @@ second value (`plist-get' returns the first match)."
       ("test://r" mcp-server-lib-test--return-string :name "Second")))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tools-not-list-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-tools-not-list-rejected ()
   ":tools that isn't a list is rejected."
   (should-error
-   (mcp-server-lib-test--register-server
-    :id "default"
-    :tools "not-a-list")
+   (mcp-server-lib-test--register-server :id "default" :tools "not-a-list")
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tools-dotted-list-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-tools-dotted-list-rejected ()
   ":tools that is a dotted (improper) list is rejected with a contextual error."
   (let ((err
          (should-error
           (mcp-server-lib-test--register-server
            :id "default"
            :tools
-           '((mcp-server-lib-test--return-string
-              :id "a"
-              :description "A")
-             . junk))
+           '((mcp-server-lib-test--return-string :id "a" :description "A")
+             .
+             junk))
           :type 'error)))
-    (should
-     (string-match-p "proper list" (error-message-string err)))))
+    (should (string-match-p "proper list" (error-message-string err)))))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-resources-not-list-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-resources-not-list-rejected ()
   ":resources that isn't a list is rejected."
   (should-error
-   (mcp-server-lib-test--register-server
-    :id "default"
-    :resources "not-a-list")
+   (mcp-server-lib-test--register-server :id "default" :resources "not-a-list")
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-resources-dotted-list-rejected
+(ert-deftest mcp-server-lib-test-register-server-resources-dotted-list-rejected
     ()
   "Dotted (improper) :resources list is rejected with a contextual error."
   (let ((err
@@ -2771,37 +2562,25 @@ second value (`plist-get' returns the first match)."
           (mcp-server-lib-test--register-server
            :id "default"
            :resources
-           '(("test://r" mcp-server-lib-test--return-string :name "R")
-             .
-             junk))
+           '(("test://r" mcp-server-lib-test--return-string :name "R") . junk))
           :type 'error)))
-    (should
-     (string-match-p "proper list" (error-message-string err)))))
+    (should (string-match-p "proper list" (error-message-string err)))))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-non-string-id-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-non-string-id-rejected ()
   ":id that isn't a string is rejected."
-  (should-error
-   (mcp-server-lib-test--register-server :id 42)
-   :type 'error))
+  (should-error (mcp-server-lib-test--register-server :id 42) :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-tool-spec-not-cons-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-server-tool-spec-not-cons-rejected ()
   "An entry in :tools that isn't a cons cell is rejected."
   (should-error
    (mcp-server-lib-test--register-server :id "default" :tools '(nil))
    :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-resource-spec-not-cons-rejected
+(ert-deftest mcp-server-lib-test-register-server-resource-spec-not-cons-rejected
     ()
   "A :resources entry that isn't a `(URI HANDLER . PROPS)' list is rejected."
   (should-error
-   (mcp-server-lib-test--register-server
-    :id "default"
-    :resources '(nil))
+   (mcp-server-lib-test--register-server :id "default" :resources '(nil))
    :type 'error))
 
 (ert-deftest mcp-server-lib-test-register-server-tools-ref-count ()
@@ -2818,19 +2597,17 @@ second value (`plist-get' returns the first match)."
           (apply #'mcp-server-lib-test--register-server bundle)
           (apply #'mcp-server-lib-test--register-server bundle)
           (mcp-server-lib-ert-with-server
-           :tools t
-           :resources nil
-           (let ((mcp-server-lib-ert-server-id "default"))
-             (should
-              (= 1 (length (mcp-server-lib-test--get-tool-list))))
-             (mcp-server-lib-unregister-server "default")
-             ;; Ref-count 2 -> 1, tool still listed.
-             (should
-              (= 1 (length (mcp-server-lib-test--get-tool-list))))
-             (mcp-server-lib-unregister-server "default")
-             ;; Ref-count 1 -> 0, tool removed.
-             (should
-              (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
+            :tools t
+            :resources
+            nil
+            (let ((mcp-server-lib-ert-server-id "default"))
+              (should (= 1 (length (mcp-server-lib-test--get-tool-list))))
+              (mcp-server-lib-unregister-server "default")
+              ;; Ref-count 2 -> 1, tool still listed.
+              (should (= 1 (length (mcp-server-lib-test--get-tool-list))))
+              (mcp-server-lib-unregister-server "default")
+              ;; Ref-count 1 -> 0, tool removed.
+              (should (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
       (mcp-server-lib-unregister-server "default")
       (mcp-server-lib-unregister-server "default"))))
 
@@ -2856,20 +2633,18 @@ bumped).  Pins the documented \"first wins\" semantic for
             :id "shared-tool"
             :description "Second description - should be discarded")))
         (mcp-server-lib-ert-with-server
-         :tools t
-         :resources nil
-         ;; First call's :description survives in tools/list.
-         (let ((tools (mcp-server-lib-test--get-tool-list)))
-           (should (= 1 (length tools)))
-           (should
-            (string=
-             "First description"
-             (alist-get 'description (aref tools 0)))))
-         ;; First call's handler is what runs.
-         (let ((result
-                (mcp-server-lib-test--call-tool "shared-tool" 1)))
-           (mcp-server-lib-test--check-mcp-server-lib-content-format
-            result "test result"))))
+          :tools t
+          :resources nil
+          ;; First call's :description survives in tools/list.
+          (let ((tools (mcp-server-lib-test--get-tool-list)))
+            (should (= 1 (length tools)))
+            (should
+             (string=
+              "First description" (alist-get 'description (aref tools 0)))))
+          ;; First call's handler is what runs.
+          (let ((result (mcp-server-lib-test--call-tool "shared-tool" 1)))
+            (mcp-server-lib-test--check-mcp-server-lib-content-format
+             result "test result"))))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
@@ -2895,15 +2670,14 @@ is bumped).  Pins the documented \"first wins\" semantic for
             mcp-server-lib-test--return-alternate-string
             :name "Second Name - should be discarded")))
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources t
-         ;; First call's :name survives in resources/list.
-         (mcp-server-lib-test--check-single-resource
-          '((uri . "shared://uri") (name . "First Name")))
-         ;; First call's handler is what runs.
-         (mcp-server-lib-ert-verify-resource-read
-          "shared://uri"
-          '((uri . "shared://uri") (text . "test result")))))
+          :tools nil
+          :resources t
+          ;; First call's :name survives in resources/list.
+          (mcp-server-lib-test--check-single-resource
+           '((uri . "shared://uri") (name . "First Name")))
+          ;; First call's handler is what runs.
+          (mcp-server-lib-ert-verify-resource-read
+           "shared://uri" '((uri . "shared://uri") (text . "test result")))))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
@@ -2924,9 +2698,9 @@ is bumped).  Pins the documented \"first wins\" semantic for
             :id "later-tool"
             :description "Added by a later bundled call")))
         (mcp-server-lib-ert-with-server
-         :tools t
-         :resources nil
-         :instructions "First call's instructions."))
+          :tools t
+          :resources nil
+          :instructions "First call's instructions."))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
@@ -2939,16 +2713,14 @@ is bumped).  Pins the documented \"first wins\" semantic for
         (mcp-server-lib-test--register-server
          :id "default"
          :instructions "Will be cleared.")
-        (mcp-server-lib-test--register-server
-         :id "default"
-         :instructions nil)
-        (mcp-server-lib-ert-with-server :tools nil :resources nil))
+        (mcp-server-lib-test--register-server :id "default" :instructions nil)
+        (mcp-server-lib-ert-with-server
+          :tools nil
+          :resources nil))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-instructions-ref-count-survives-partial-teardown
-    ()
+(ert-deftest mcp-server-lib-test-register-server-instructions-ref-count ()
   "Two register-server calls + one unregister-server keeps `instructions'.
 The per-server metadata record is ref-counted in lockstep with
 tools/resources, so a single `unregister-server' that leaves tools
@@ -2968,44 +2740,36 @@ second `unregister-server' fully tears down."
     ;; still emitted.
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-ert-with-server
-     :tools t
-     :resources nil
-     :instructions
-     "Persisted instructions."
-     (should (= 1 (length (mcp-server-lib-test--get-tool-list)))))
+      :tools t
+      :resources nil
+      :instructions
+      "Persisted instructions."
+      (should (= 1 (length (mcp-server-lib-test--get-tool-list)))))
     ;; After the second unregister: record and tool both gone.
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources
-     nil
-     (should (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
+      :tools nil
+      :resources
+      nil
+      (should (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-instructions-last-writer-wins-survives-unregister
-    ()
+(ert-deftest mcp-server-lib-test-unregister-keeps-latest-instructions ()
   "`unregister-server' does not revert the `instructions' value.
 Two registers with different values leave the most-recent value in the
 record; a single `unregister-server' decrements the count but does not
 roll the value back to the prior writer's string."
-  (mcp-server-lib-test--register-server
-   :id "default"
-   :instructions "First.")
-  (mcp-server-lib-test--register-server
-   :id "default"
-   :instructions "Second.")
+  (mcp-server-lib-test--register-server :id "default" :instructions "First.")
+  (mcp-server-lib-test--register-server :id "default" :instructions "Second.")
   (mcp-server-lib-unregister-server "default")
   ;; Value is still "Second.", not reverted to "First.".
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   :instructions "Second.")
+    :tools nil
+    :resources nil
+    :instructions "Second.")
   ;; Final unregister: ref 1 -> 0, record removed.
   (mcp-server-lib-test--unregister-default-assert-no-instructions))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-instructions-preserved-across-tool-only-call
-    ()
+(ert-deftest mcp-server-lib-test-tool-only-registration-keeps-instructions ()
   "Instructions persist through a later register-server with no `:instructions'.
 Registers `:instructions' alone, then a tool-only bundle, then one
 `unregister-server'.  The tool was at ref-count 1 so it goes away; the
@@ -3025,17 +2789,15 @@ intact."
         ;; One unregister: tool gone, instructions still emitted.
         (mcp-server-lib-unregister-server "default")
         (mcp-server-lib-ert-with-server
-         :tools nil
-         :resources nil
-         :instructions "Sticky."
-         (should
-          (= 0 (length (mcp-server-lib-test--get-tool-list))))))
+          :tools nil
+          :resources nil
+          :instructions
+          "Sticky."
+          (should (= 0 (length (mcp-server-lib-test--get-tool-list))))))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-name-version-preserved-across-tool-only-call
-    ()
+(ert-deftest mcp-server-lib-test-tool-only-registration-keeps-name-version ()
   "Name/version persist through a later register-server with no :name/:version.
 Calls `mcp-server-lib-register-server' directly (not the version-
 defaulting test wrapper) so an omitted :version is genuinely absent.
@@ -3054,16 +2816,14 @@ re-registration must not reset :name/:version to the id/default."
             :id "later-tool"
             :description "Tool added by a later call")))
         (mcp-server-lib-ert-with-server
-         :tools t
-         :resources nil
-         :name "Custom Name"
-         :version "2.5.0"))
+          :tools t
+          :resources nil
+          :name "Custom Name"
+          :version "2.5.0"))
     (mcp-server-lib-unregister-server "default")
     (mcp-server-lib-unregister-server "default")))
 
-(ert-deftest
-    mcp-server-lib-test-register-server-instructions-only-call-does-not-bump-entries
-    ()
+(ert-deftest mcp-server-lib-test-instructions-only-leaves-entry-counts ()
   "An `:instructions'-only call bumps no tool or resource ref counts.
 Tools and resources registered in call 1 remain
 at ref-count 1; a single `unregister-server' fully tears them down
@@ -3071,13 +2831,9 @@ while leaving the metadata record alive at ref-count 1."
   (mcp-server-lib-test--register-server
    :id "default"
    :tools
-   '((mcp-server-lib-test--return-string
-      :id "tool-a"
-      :description "Tool A"))
+   '((mcp-server-lib-test--return-string :id "tool-a" :description "Tool A"))
    :resources
-   '(("test://r1"
-      mcp-server-lib-test--return-string
-      :name "Resource 1")))
+   '(("test://r1" mcp-server-lib-test--return-string :name "Resource 1")))
   (mcp-server-lib-test--register-server
    :id "default"
    :instructions "Adds instructions only.")
@@ -3113,15 +2869,11 @@ while leaving the metadata record alive at ref-count 1."
             :id "test-tool"
             :description "Test tool"))
          :resources
-         '(("test://static"
-            mcp-server-lib-test--return-string
-            :name "Static")
+         '(("test://static" mcp-server-lib-test--return-string :name "Static")
            ("test://{var}"
             mcp-server-lib-test--return-string
             :name "Template")))
-        (mcp-server-lib-test--with-servers '(("server-a"
-                                              :tools t
-                                              :resources t))
+        (mcp-server-lib-test--with-servers '(("server-a" :tools t :resources t))
           (mcp-server-lib-test--verify-list-counts "server-a" 1 1 1)
           (mcp-server-lib-unregister-server "server-a")
           (mcp-server-lib-test--verify-list-counts "server-a" 0 0 0)))
@@ -3133,8 +2885,7 @@ Verifies the documented \"silent no-op\" contract and locks in current
 laxness against future tightening refactors."
   (should-not (mcp-server-lib-unregister-server "never-registered")))
 
-(ert-deftest mcp-server-lib-test-unregister-server-clears-instructions
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-clears-instructions ()
   "After `mcp-server-lib-unregister-server', the record and field are gone.
 Pins the resource-accounting contract -- the per-server record is fully
 removed, not kept with `:instructions' nil-cleared -- via
@@ -3145,11 +2896,11 @@ freshly registered default server's `initialize' omits instructions."
    :instructions "Will be dropped.")
   (mcp-server-lib-unregister-server "default")
   (should-not (mcp-server-lib-server-registered-p "default"))
-  (mcp-server-lib-ert-with-server :tools nil :resources nil))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources nil))
 
-(ert-deftest
-    mcp-server-lib-test-unregister-server-cross-server-isolation
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-cross-server-isolation ()
   "Test bulk unregister leaves other server-ids' registrations intact."
   (unwind-protect
       (progn
@@ -3179,12 +2930,8 @@ freshly registered default server's `initialize' omits instructions."
            ("test://b/{var}"
             mcp-server-lib-test--return-string
             :name "Template B")))
-        (mcp-server-lib-test--with-servers '(("server-a"
-                                              :tools t
-                                              :resources t)
-                                             ("server-b"
-                                              :tools t
-                                              :resources t))
+        (mcp-server-lib-test--with-servers '(("server-a" :tools t :resources t)
+                                             ("server-b" :tools t :resources t))
           (mcp-server-lib-unregister-server "server-a")
           (mcp-server-lib-test--verify-list-counts "server-a" 0 0 0)
           (mcp-server-lib-test--verify-list-counts "server-b" 1 1 1)))
@@ -3233,19 +2980,15 @@ leaves ref-count 1 (tool still listed); a second call removes it."
                                                 :tools t
                                                 :resources nil))
             (let ((mcp-server-lib-ert-server-id "ref-count-test"))
-              (should
-               (= 1 (length (mcp-server-lib-test--get-tool-list))))
+              (should (= 1 (length (mcp-server-lib-test--get-tool-list))))
               (mcp-server-lib-unregister-server "ref-count-test")
-              (should
-               (= 1 (length (mcp-server-lib-test--get-tool-list))))
+              (should (= 1 (length (mcp-server-lib-test--get-tool-list))))
               (mcp-server-lib-unregister-server "ref-count-test")
-              (should
-               (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
+              (should (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
       (mcp-server-lib-unregister-server "ref-count-test")
       (mcp-server-lib-unregister-server "ref-count-test"))))
 
-(ert-deftest mcp-server-lib-test-unregister-server-ref-count-per-key
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-ref-count-per-key ()
   "Test bulk unregister decrements each key independently.
 Tool A with ref-count 1 and tool B with ref-count 2 (registered twice)
 under the same server-id: one bulk-unregister removes A (was 1) and
@@ -3272,8 +3015,7 @@ leaves B with ref-count 1; a second call removes B."
                                               :tools t
                                               :resources nil))
           (let ((mcp-server-lib-ert-server-id "mixed-ref"))
-            (should
-             (= 2 (length (mcp-server-lib-test--get-tool-list))))
+            (should (= 2 (length (mcp-server-lib-test--get-tool-list))))
             (mcp-server-lib-unregister-server "mixed-ref")
             (let ((tool-names
                    (mapcar
@@ -3281,13 +3023,11 @@ leaves B with ref-count 1; a second call removes B."
                     (mcp-server-lib-test--get-tool-list))))
               (should (equal '("tool-b") tool-names)))
             (mcp-server-lib-unregister-server "mixed-ref")
-            (should
-             (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
+            (should (= 0 (length (mcp-server-lib-test--get-tool-list)))))))
     (mcp-server-lib-unregister-server "mixed-ref")
     (mcp-server-lib-unregister-server "mixed-ref")))
 
-(ert-deftest mcp-server-lib-test-unregister-server-ref-count-resource
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-ref-count-resource ()
   "Test bulk unregister decrements ref-count for resources and templates.
 Registering the same resource URI twice and the same template URI twice
 produces ref-count 2 each; one bulk-unregister leaves both with
@@ -3349,63 +3089,54 @@ ref-count 1 (still listed); a second call removes them."
                                               :resources t))
           (mcp-server-lib-test--verify-counts-then-unregister
            "mixed-server" 2 2 2)
-          (mcp-server-lib-test--verify-list-counts
-           "mixed-server" 0 0 0)))
+          (mcp-server-lib-test--verify-list-counts "mixed-server" 0 0 0)))
     (mcp-server-lib-unregister-server "mixed-server")))
 
-(ert-deftest mcp-server-lib-test-unregister-server-clears-legacy-tool
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-clears-legacy-tool ()
   "Bulk unregister clears tools registered via the obsolete shim.
 Pins the README \"two API styles can be mixed\" contract: legacy
 `mcp-server-lib-register-tool' state is torn down by bundled
 `mcp-server-lib-unregister-server' under the same server-id."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool))
-    (unwind-protect
-        (progn
-          (mcp-server-lib-register-tool
-           #'mcp-server-lib-test--return-string
-           :id "legacy-tool"
-           :description "Tool via obsolete shim"
-           :server-id "legacy-srv")
-          ;; A bundled record gives the server its initialize identity;
-          ;; the legacy tool lives alongside it (the "mixed" contract).
-          (mcp-server-lib-test--register-server :id "legacy-srv")
-          (mcp-server-lib-test--with-servers '(("legacy-srv"
-                                                :tools t
-                                                :resources nil))
-            (mcp-server-lib-test--verify-counts-then-unregister
-             "legacy-srv" 1 0 0)
-            (mcp-server-lib-test--verify-list-counts
-             "legacy-srv" 0 0 0)))
-      (mcp-server-lib-unregister-server "legacy-srv"))))
+  (unwind-protect
+      (progn
+        (funcall mcp-server-lib-test--legacy-register-tool
+                 #'mcp-server-lib-test--return-string
+                 :id "legacy-tool"
+                 :description "Tool via obsolete shim"
+                 :server-id "legacy-srv")
+        ;; A bundled record gives the server its initialize identity;
+        ;; the legacy tool lives alongside it (the "mixed" contract).
+        (mcp-server-lib-test--register-server :id "legacy-srv")
+        (mcp-server-lib-test--with-servers '(("legacy-srv"
+                                              :tools t
+                                              :resources nil))
+          (mcp-server-lib-test--verify-counts-then-unregister
+           "legacy-srv" 1 0 0)
+          (mcp-server-lib-test--verify-list-counts "legacy-srv" 0 0 0)))
+    (mcp-server-lib-unregister-server "legacy-srv")))
 
-(ert-deftest
-    mcp-server-lib-test-unregister-server-clears-legacy-resource
-    ()
+(ert-deftest mcp-server-lib-test-unregister-server-clears-legacy-resource ()
   "Bulk unregister clears resources registered via the obsolete shim.
 Pins the README \"two API styles can be mixed\" contract: legacy
 `mcp-server-lib-register-resource' state is torn down by bundled
 `mcp-server-lib-unregister-server' under the same server-id."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource))
-    (unwind-protect
-        (progn
-          (mcp-server-lib-register-resource
-           "test://legacy-static"
-           #'mcp-server-lib-test--return-string
-           :name "Legacy resource"
-           :server-id "legacy-srv")
-          ;; A bundled record gives the server its initialize identity;
-          ;; the legacy resource lives alongside it (the "mixed" contract).
-          (mcp-server-lib-test--register-server :id "legacy-srv")
-          (mcp-server-lib-test--with-servers '(("legacy-srv"
-                                                :tools nil
-                                                :resources t))
-            (mcp-server-lib-test--verify-counts-then-unregister
-             "legacy-srv" 0 1 0)
-            (mcp-server-lib-test--verify-list-counts
-             "legacy-srv" 0 0 0)))
-      (mcp-server-lib-unregister-server "legacy-srv"))))
+  (unwind-protect
+      (progn
+        (funcall mcp-server-lib-test--legacy-register-resource
+                 "test://legacy-static"
+                 #'mcp-server-lib-test--return-string
+                 :name "Legacy resource"
+                 :server-id "legacy-srv")
+        ;; A bundled record gives the server its initialize identity;
+        ;; the legacy resource lives alongside it (the "mixed" contract).
+        (mcp-server-lib-test--register-server :id "legacy-srv")
+        (mcp-server-lib-test--with-servers '(("legacy-srv"
+                                              :tools nil
+                                              :resources t))
+          (mcp-server-lib-test--verify-counts-then-unregister
+           "legacy-srv" 0 1 0)
+          (mcp-server-lib-test--verify-list-counts "legacy-srv" 0 0 0)))
+    (mcp-server-lib-unregister-server "legacy-srv")))
 
 ;;; Notification tests
 
@@ -3414,8 +3145,7 @@ Pins the README \"two API styles can be mixed\" contract: legacy
   (mcp-server-lib-test--with-request "notifications/cancelled"
     (let* ((notifications-cancelled
             (json-encode
-             `(("jsonrpc" . "2.0")
-               ("method" . "notifications/cancelled"))))
+             `(("jsonrpc" . "2.0") ("method" . "notifications/cancelled"))))
            (response
             (mcp-server-lib-process-jsonrpc
              notifications-cancelled mcp-server-lib-ert-server-id)))
@@ -3434,8 +3164,7 @@ Pins the README \"two API styles can be mixed\" contract: legacy
     (should (equal "tools/list" (alist-get 'method parsed)))
     (should (equal id (alist-get 'id parsed)))))
 
-(ert-deftest mcp-server-lib-test-create-tools-list-request-default-id
-    ()
+(ert-deftest mcp-server-lib-test-create-tools-list-request-default-id ()
   "Test `mcp-server-lib-create-tools-list-request' with default ID."
   (let* ((request (mcp-server-lib-create-tools-list-request))
          (parsed (json-read-from-string request)))
@@ -3445,8 +3174,7 @@ Pins the README \"two API styles can be mixed\" contract: legacy
 
 ;;; `mcp-server-lib-create-resources-list-request' tests
 
-(ert-deftest mcp-server-lib-test-create-resources-list-request-with-id
-    ()
+(ert-deftest mcp-server-lib-test-create-resources-list-request-with-id ()
   "Test `mcp-server-lib-create-resources-list-request' with a specified ID."
   (let* ((id 42)
          (request (mcp-server-lib-create-resources-list-request id))
@@ -3456,9 +3184,7 @@ Pins the README \"two API styles can be mixed\" contract: legacy
     (should (equal "resources/list" (alist-get 'method parsed)))
     (should (equal id (alist-get 'id parsed)))))
 
-(ert-deftest
-    mcp-server-lib-test-create-resources-list-request-default-id
-    ()
+(ert-deftest mcp-server-lib-test-create-resources-list-request-default-id ()
   "Test `mcp-server-lib-create-resources-list-request' with default ID."
   (let* ((request (mcp-server-lib-create-resources-list-request))
          (parsed (json-read-from-string request)))
@@ -3468,13 +3194,11 @@ Pins the README \"two API styles can be mixed\" contract: legacy
 
 ;;; `mcp-server-lib-create-resources-read-request' tests
 
-(ert-deftest mcp-server-lib-test-create-resources-read-request-with-id
-    ()
+(ert-deftest mcp-server-lib-test-create-resources-read-request-with-id ()
   "Test `mcp-server-lib-create-resources-read-request' with a specified ID."
   (let* ((id 42)
          (uri "test://resource")
-         (request
-          (mcp-server-lib-create-resources-read-request uri id))
+         (request (mcp-server-lib-create-resources-read-request uri id))
          (parsed (json-read-from-string request)))
     ;; Verify basic JSON-RPC structure
     (should (equal "2.0" (alist-get 'jsonrpc parsed)))
@@ -3484,9 +3208,7 @@ Pins the README \"two API styles can be mixed\" contract: legacy
     (let ((params (alist-get 'params parsed)))
       (should (equal uri (alist-get 'uri params))))))
 
-(ert-deftest
-    mcp-server-lib-test-create-resources-read-request-default-id
-    ()
+(ert-deftest mcp-server-lib-test-create-resources-read-request-default-id ()
   "Test `mcp-server-lib-create-resources-read-request' with default ID."
   (let* ((uri "test://resource")
          (request (mcp-server-lib-create-resources-read-request uri))
@@ -3502,10 +3224,9 @@ Pins the README \"two API styles can be mixed\" contract: legacy
 
 (ert-deftest mcp-server-lib-test-tools-list-one ()
   "Test `tools/list` returning one tool with correct fields and schema."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-string
-        :id "test-tool"
-        :description "A tool for testing"))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                     :id "test-tool"
+                                     :description "A tool for testing"))
     (mcp-server-lib-test--verify-tool-list-request
      '(("test-tool" .
         ((description . "A tool for testing")
@@ -3513,11 +3234,10 @@ Pins the README \"two API styles can be mixed\" contract: legacy
 
 (ert-deftest mcp-server-lib-test-tools-list-with-title ()
   "Test that `tools/list` includes title in response."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-string
-        :id "tool-with-title"
-        :description "A tool for testing titles"
-        :title "Friendly Tool Name"))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                     :id "tool-with-title"
+                                     :description "A tool for testing titles"
+                                     :title "Friendly Tool Name"))
     (mcp-server-lib-test--verify-tool-list-request
      '(("tool-with-title" .
         ((description . "A tool for testing titles")
@@ -3526,30 +3246,28 @@ Pins the README \"two API styles can be mixed\" contract: legacy
 
 (ert-deftest mcp-server-lib-test-tools-list-two ()
   "Test the `tools/list` method returning multiple tools with correct fields."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-string
-        :id "test-tool-1"
-        :description "First tool for testing")
-       (#'mcp-server-lib-test--return-string
-        :id "test-tool-2"
-        :description "Second tool for testing"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-list-request
-      '(("test-tool-1" .
-         ((description . "First tool for testing")
-          (inputSchema . ((type . "object")))))
-        ("test-tool-2" .
-         ((description . "Second tool for testing")
-          (inputSchema . ((type . "object"))))))))))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                     :id "test-tool-1"
+                                     :description "First tool for testing")
+                                    (#'mcp-server-lib-test--return-string
+                                     :id "test-tool-2"
+                                     :description "Second tool for testing"))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-list-request
+       '(("test-tool-1" .
+          ((description . "First tool for testing")
+           (inputSchema . ((type . "object")))))
+         ("test-tool-2" .
+          ((description . "Second tool for testing")
+           (inputSchema . ((type . "object"))))))))))
 
 (ert-deftest mcp-server-lib-test-tools-list-zero ()
   "Test the `tools/list` method returning empty array with no tools."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources
-   nil
-   (mcp-server-lib-test--verify-tool-list-request '())))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--verify-tool-list-request '())))
 
 (ert-deftest mcp-server-lib-test-tools-list-schema-one-arg-handler ()
   "Test that `tools/list` schema includes parameter descriptions."
@@ -3557,25 +3275,20 @@ Pins the README \"two API styles can be mixed\" contract: legacy
       ((#'mcp-server-lib-test--tool-handler-string-arg
         :id "requires-arg"
         :description "A tool that requires an argument"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("input-string"
-         "string"
-         "test parameter for string input"))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("input-string" "string" "test parameter for string input"))))))
 
-(ert-deftest mcp-server-lib-test-tools-list-schema-two-param-handler
-    ()
+(ert-deftest mcp-server-lib-test-tools-list-schema-two-param-handler ()
   "Test that `tools/list` schema includes multiple parameter descriptions."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-two-params
         :id "two-params"
         :description "A tool that requires two arguments"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("first-name" "string" "Person's first name")
-        ("last-name" "string" "Person's last name"))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("first-name" "string" "Person's first name")
+         ("last-name" "string" "Person's last name"))))))
 
 (ert-deftest mcp-server-lib-test-tools-list-schema-optional-param ()
   "Test that `tools/list` schema correctly marks optional parameters.
@@ -3584,12 +3297,11 @@ Parameters after &optional should not be in the required array."
       ((#'mcp-server-lib-test--tool-handler-one-optional-param
         :id "optional-param"
         :description "A tool with one optional parameter"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("required-param" "string" "A required parameter")
-        ("optional-param" "string" "An optional parameter"))
-      '("optional-param")))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("required-param" "string" "A required parameter")
+         ("optional-param" "string" "An optional parameter"))
+       '("optional-param")))))
 
 (ert-deftest mcp-server-lib-test-tools-list-schema-all-optional ()
   "Test that `tools/list` schema correctly handles all optional parameters.
@@ -3598,28 +3310,25 @@ When all parameters are optional, required array should be empty."
       ((#'mcp-server-lib-test--tool-handler-all-optional
         :id "all-optional"
         :description "A tool with all optional parameters"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("param-a" "string" "First optional parameter")
-        ("param-b" "string" "Second optional parameter"))
-      '("param-a" "param-b")))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("param-a" "string" "First optional parameter")
+         ("param-b" "string" "Second optional parameter"))
+       '("param-a" "param-b")))))
 
-(ert-deftest mcp-server-lib-test-tools-list-schema-multiple-optional
-    ()
+(ert-deftest mcp-server-lib-test-tools-list-schema-multiple-optional ()
   "Test schema with one required and multiple optional parameters.
 Only the required parameter should be in the required array."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-some-optional
         :id "multiple-optional"
         :description "A tool with multiple optional parameters"))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
-      '(("required-param" "string" "A required parameter")
-        ("optional-a" "string" "First optional parameter")
-        ("optional-b" "string" "Second optional parameter"))
-      '("optional-a" "optional-b")))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-schema-in-single-tool-list
+       '(("required-param" "string" "A required parameter")
+         ("optional-a" "string" "First optional parameter")
+         ("optional-b" "string" "Second optional parameter"))
+       '("optional-a" "optional-b")))))
 
 (ert-deftest mcp-server-lib-test-tools-list-schema-param-schemas ()
   "Test that `:param-schemas' replaces the default string type.
@@ -3631,26 +3340,25 @@ docstring description; an undeclared parameter stays a string, and
         :id "typed-params"
         :description "A tool with typed parameters"
         :param-schemas mcp-server-lib-test--typed-param-schemas))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (let* ((tool (aref (mcp-server-lib-test--get-tool-list) 0))
-            (schema (alist-get 'inputSchema tool)))
-       (should
-        (equal
-         '((query (description . "Search text") (type . "string"))
-           (after
-            (description
-             . "Cursor to resume from, or null for the first page")
-            (type . ["string" "null"]))
-           (fields
-            (description . "Field names to return")
-            (type . "array")
-            (items (type . "string")))
-           (filter
-            (description . "Property names mapped to required values")
-            (type . "object")))
-         (alist-get 'properties schema)))
-       (should (equal ["query"] (alist-get 'required schema)))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (let* ((tool (aref (mcp-server-lib-test--get-tool-list) 0))
+             (schema (alist-get 'inputSchema tool)))
+        (should
+         (equal
+          '((query (description . "Search text") (type . "string"))
+            (after
+             (description . "Cursor to resume from, or null for the first page")
+             (type . ["string" "null"]))
+            (fields
+             (description . "Field names to return")
+             (type . "array")
+             (items (type . "string")))
+            (filter
+             (description
+              . "Property names mapped to required values")
+             (type . "object")))
+          (alist-get 'properties schema)))
+        (should (equal ["query"] (alist-get 'required schema)))))))
 
 (ert-deftest mcp-server-lib-test-tools-call-param-schemas-decoding ()
   "Test that declared parameter types leave argument decoding unchanged.
@@ -3687,67 +3395,51 @@ object as an alist, exactly as for an undeclared parameter."
       ((#'mcp-server-lib-test--tool-handler-three-params
         :id "three-params"
         :description "A tool that requires three arguments"))
-    (let* ((args
-            '((title . "Dr")
-              (first-name . "Jane")
-              (last-name . "Smith")))
-           (result
-            (mcp-server-lib-ert-call-tool "three-params" args)))
+    (let* ((args '((title . "Dr") (first-name . "Jane") (last-name . "Smith")))
+           (result (mcp-server-lib-ert-call-tool "three-params" args)))
       (should (string= "Hello, Dr Jane Smith!" result)))))
 
-(ert-deftest
-    mcp-server-lib-test-tools-call-optional-param-with-all-params
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-optional-param-with-all-params ()
   "Test invoking a tool with optional parameter, providing all parameters."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-one-optional-param
         :id "optional-tool"
         :description "Tool with optional parameter"))
     (let* ((args '((required-param . "req") (optional-param . "opt")))
-           (result
-            (mcp-server-lib-ert-call-tool "optional-tool" args)))
+           (result (mcp-server-lib-ert-call-tool "optional-tool" args)))
       (should (string= "Required: req, Optional: opt" result)))))
 
-(ert-deftest
-    mcp-server-lib-test-tools-call-optional-param-without-optional
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-optional-param-without-optional ()
   "Test invoking a tool with optional parameter, omitting the optional one."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-one-optional-param
         :id "optional-tool"
         :description "Tool with optional parameter"))
     (let* ((args '((required-param . "req")))
-           (result
-            (mcp-server-lib-ert-call-tool "optional-tool" args)))
+           (result (mcp-server-lib-ert-call-tool "optional-tool" args)))
       (should (string= "Required: req" result)))))
 
-(ert-deftest mcp-server-lib-test-tools-call-all-optional-none-provided
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-all-optional-none-provided ()
   "Test invoking a tool where all parameters are optional, providing none."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-all-optional
         :id "all-optional-tool"
         :description "Tool with all optional parameters"))
     (let* ((args '())
-           (result
-            (mcp-server-lib-ert-call-tool "all-optional-tool" args)))
+           (result (mcp-server-lib-ert-call-tool "all-optional-tool" args)))
       (should (string= "None provided" result)))))
 
-(ert-deftest mcp-server-lib-test-tools-call-all-optional-some-provided
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-all-optional-some-provided ()
   "Test invoking a tool where all parameters are optional, providing some."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-all-optional
         :id "all-optional-tool"
         :description "Tool with all optional parameters"))
     (let* ((args '((param-a . "A")))
-           (result
-            (mcp-server-lib-ert-call-tool "all-optional-tool" args)))
+           (result (mcp-server-lib-ert-call-tool "all-optional-tool" args)))
       (should (string= "Only A: A" result)))))
 
-(ert-deftest
-    mcp-server-lib-test-tools-call-multiple-optional-first-only
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-multiple-optional-first-only ()
   "Test tool with multiple optional params, providing first optional only."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-some-optional
@@ -3757,8 +3449,7 @@ object as an alist, exactly as for an undeclared parameter."
            (result (mcp-server-lib-ert-call-tool "multi-opt" args)))
       (should (string= "Required: req, A: A" result)))))
 
-(ert-deftest mcp-server-lib-test-tools-call-multiple-optional-sparse
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-multiple-optional-sparse ()
   "Test tool with multiple optional params, providing second optional only.
 This tests sparse optional parameter provision where optional-a is skipped
 but optional-b is provided."
@@ -3770,8 +3461,7 @@ but optional-b is provided."
            (result (mcp-server-lib-ert-call-tool "multi-opt" args)))
       (should (string= "Required: req, B: B" result)))))
 
-(ert-deftest mcp-server-lib-test-tools-call-optional-missing-required
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-optional-missing-required ()
   "Test error when optional param provided but required param missing.
 Verifies that required parameter validation works correctly even when
 optional parameters are provided."
@@ -3808,8 +3498,7 @@ optional parameters are provided."
               (last-name . "Doe")
               (middle-name . "Extra"))) ; Extra parameter
            (request
-            (mcp-server-lib-create-tools-call-request
-             "two-params" 42 args))
+            (mcp-server-lib-create-tools-call-request "two-params" 42 args))
            (response
             (mcp-server-lib-process-jsonrpc-parsed
              request mcp-server-lib-ert-server-id))
@@ -3831,13 +3520,12 @@ optional parameters are provided."
         :id "read-only-tool"
         :description "A tool that doesn't modify its environment"
         :read-only t))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-list-request
-      '(("read-only-tool" .
-         ((description . "A tool that doesn't modify its environment")
-          (annotations . ((readOnlyHint . t)))
-          (inputSchema . ((type . "object"))))))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-list-request
+       '(("read-only-tool" .
+          ((description . "A tool that doesn't modify its environment")
+           (annotations . ((readOnlyHint . t)))
+           (inputSchema . ((type . "object"))))))))))
 
 (ert-deftest mcp-server-lib-test-tools-list-read-only-hint-false ()
   "Test that `tools/list` response includes readOnlyHint=false."
@@ -3846,13 +3534,12 @@ optional parameters are provided."
         :id "non-read-only-tool"
         :description "Tool that modifies its environment"
         :read-only nil))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-list-request
-      '(("non-read-only-tool" .
-         ((description . "Tool that modifies its environment")
-          (annotations . ((readOnlyHint . :json-false)))
-          (inputSchema . ((type . "object"))))))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-list-request
+       '(("non-read-only-tool" .
+          ((description . "Tool that modifies its environment")
+           (annotations . ((readOnlyHint . :json-false)))
+           (inputSchema . ((type . "object"))))))))))
 
 (ert-deftest mcp-server-lib-test-tools-list-multiple-annotations ()
   "Test `tools/list` response including multiple annotations."
@@ -3862,26 +3549,21 @@ optional parameters are provided."
         :description "A tool with multiple annotations"
         :title "Friendly Multi-Tool"
         :read-only t))
-    (mcp-server-lib-ert-verify-req-success
-     "tools/list"
-     (mcp-server-lib-test--verify-tool-list-request
-      '(("multi-annotated-tool" .
-         ((description . "A tool with multiple annotations")
-          (annotations
-           . ((title . "Friendly Multi-Tool") (readOnlyHint . t)))
-          (inputSchema . ((type . "object"))))))))))
+    (mcp-server-lib-ert-verify-req-success "tools/list"
+      (mcp-server-lib-test--verify-tool-list-request
+       '(("multi-annotated-tool" .
+          ((description . "A tool with multiple annotations")
+           (annotations . ((title . "Friendly Multi-Tool") (readOnlyHint . t)))
+           (inputSchema . ((type . "object"))))))))))
 
 ;;; `mcp-server-lib-create-tools-call-request' tests
 
-(ert-deftest mcp-server-lib-test-create-tools-call-request-id-and-args
-    ()
+(ert-deftest mcp-server-lib-test-create-tools-call-request-id-and-args ()
   "Test `mcp-server-lib-create-tools-call-request' with ID and arguments."
   (let* ((tool-name "test-tool")
          (id 42)
          (args '(("arg1" . "value1") ("arg2" . "value2")))
-         (request
-          (mcp-server-lib-create-tools-call-request
-           tool-name id args))
+         (request (mcp-server-lib-create-tools-call-request tool-name id args))
          (parsed (json-read-from-string request))
          (params (alist-get 'params parsed)))
     ;; Verify basic JSON-RPC structure
@@ -3892,18 +3574,13 @@ optional parameters are provided."
     (should params)
     (should (equal tool-name (alist-get 'name params)))
     (should (alist-get 'arguments params))
-    (should
-     (equal "value1" (alist-get 'arg1 (alist-get 'arguments params))))
-    (should
-     (equal
-      "value2" (alist-get 'arg2 (alist-get 'arguments params))))))
+    (should (equal "value1" (alist-get 'arg1 (alist-get 'arguments params))))
+    (should (equal "value2" (alist-get 'arg2 (alist-get 'arguments params))))))
 
-(ert-deftest mcp-server-lib-test-create-tools-call-request-default-id
-    ()
+(ert-deftest mcp-server-lib-test-create-tools-call-request-default-id ()
   "Test `mcp-server-lib-create-tools-call-request' with default ID."
   (let* ((tool-name "test-tool")
-         (request
-          (mcp-server-lib-create-tools-call-request tool-name))
+         (request (mcp-server-lib-create-tools-call-request tool-name))
          (parsed (json-read-from-string request))
          (params (alist-get 'params parsed)))
     (should (equal "2.0" (alist-get 'jsonrpc parsed)))
@@ -3913,13 +3590,11 @@ optional parameters are provided."
     (should (equal tool-name (alist-get 'name params)))
     (should (equal '() (alist-get 'arguments params)))))
 
-(ert-deftest mcp-server-lib-test-create-tools-call-request-empty-args
-    ()
+(ert-deftest mcp-server-lib-test-create-tools-call-request-empty-args ()
   "Test `mcp-server-lib-create-tools-call-request' with empty arguments list."
   (let* ((tool-name "test-tool")
          (id 43)
-         (request
-          (mcp-server-lib-create-tools-call-request tool-name id '()))
+         (request (mcp-server-lib-create-tools-call-request tool-name id '()))
          (parsed (json-read-from-string request))
          (params (alist-get 'params parsed)))
     (should (equal "2.0" (alist-get 'jsonrpc parsed)))
@@ -3931,19 +3606,17 @@ optional parameters are provided."
 
 ;;; tools/call tests
 
-(ert-deftest mcp-server-lib-test-tools-call-mcp-server-lib-tool-throw
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-mcp-server-lib-tool-throw ()
   "Test tool handler calling `mcp-server-lib-tool-throw'."
   (mcp-server-lib-test--with-tools
       ((#'mcp-server-lib-test--tool-handler-mcp-server-lib-tool-throw
         :id "failing-tool"
         :description "A tool that always fails"))
-    (mcp-server-lib-test--check-tool-call-error "failing-tool"
+    (mcp-server-lib-test--check-tool-call-error-response "failing-tool"
       (let* ((resp-obj
               (mcp-server-lib-process-jsonrpc-parsed
                request mcp-server-lib-ert-server-id))
-             (text
-              (mcp-server-lib-ert-check-text-response resp-obj t)))
+             (text (mcp-server-lib-ert-check-text-response resp-obj t)))
         (should (string= "This tool intentionally fails" text))))))
 
 (ert-deftest mcp-server-lib-test-tools-call-generic-error ()
@@ -3952,7 +3625,7 @@ optional parameters are provided."
       ((#'mcp-server-lib-test--generic-error-handler
         :id "generic-error-tool"
         :description "A tool that throws a generic error"))
-    (mcp-server-lib-test--check-tool-call-error "generic-error-tool"
+    (mcp-server-lib-test--check-tool-call-error-response "generic-error-tool"
       (mcp-server-lib-test--check-jsonrpc-error
        request
        mcp-server-lib-jsonrpc-error-internal
@@ -3964,10 +3637,8 @@ optional parameters are provided."
       ((#'mcp-server-lib-test--tool-handler-string-list
         :id "string-list-tool"
         :description "A tool that returns a string with items"))
-    (let ((result
-           (mcp-server-lib-ert-call-tool "string-list-tool" nil)))
-      (should
-       (string= mcp-server-lib-test--string-list-result result)))))
+    (let ((result (mcp-server-lib-ert-call-tool "string-list-tool" nil)))
+      (should (string= mcp-server-lib-test--string-list-result result)))))
 
 (ert-deftest mcp-server-lib-test-tools-call-empty-string ()
   "Test the `tools/call` request with a tool that returns an empty string."
@@ -3977,8 +3648,7 @@ optional parameters are provided."
         :description "A tool that returns an empty string"))
     (mcp-server-lib-test--verify-tool-schema-in-single-tool-list '())
 
-    (let ((result
-           (mcp-server-lib-ert-call-tool "empty-string-tool" nil)))
+    (let ((result (mcp-server-lib-ert-call-tool "empty-string-tool" nil)))
       (should (string= "" result)))))
 
 (ert-deftest mcp-server-lib-test-tools-call-with-string-arg ()
@@ -3990,32 +3660,29 @@ optional parameters are provided."
     (let* ((test-input "Hello, world!")
            (args `(("input-string" . ,test-input))))
 
-      (let ((result
-             (mcp-server-lib-ert-call-tool "string-arg-tool" args)))
+      (let ((result (mcp-server-lib-ert-call-tool "string-arg-tool" args)))
         (should (string= (concat "Echo: " test-input) result))))))
 
 (ert-deftest mcp-server-lib-test-tools-call-unregistered-tool ()
   "Test the `tools/call` request with a tool that was never registered."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--verify-tool-not-found
-    mcp-server-lib-test--nonexistent-tool-id)))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--verify-tool-not-found
+     mcp-server-lib-test--nonexistent-tool-id)))
 
 (ert-deftest mcp-server-lib-test-tools-call-handler-returns-nil ()
   "Test tool handler that returns nil value."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-nil
-        :id "nil-returning-tool"
-        :description "A tool that returns nil"))
-    (let* ((result
-            (mcp-server-lib-test--call-tool "nil-returning-tool" 14))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-nil
+                                     :id "nil-returning-tool"
+                                     :description "A tool that returns nil"))
+    (let* ((result (mcp-server-lib-test--call-tool "nil-returning-tool" 14))
            (response `((result . ,result)))
            (text (mcp-server-lib-ert-check-text-response response)))
       (should (string= "" text)))))
 
-(ert-deftest mcp-server-lib-test-tools-call-handler-returns-non-string
-    ()
+(ert-deftest mcp-server-lib-test-tools-call-handler-returns-non-string ()
   "Test tool handler that returns non-string value throws error."
   (mcp-server-lib-test--check-non-string-return-error
    #'mcp-server-lib-test--tool-handler-returns-list
@@ -4055,7 +3722,7 @@ optional parameters are provided."
         :description "A tool whose handler will be undefined"))
     (mcp-server-lib-test--with-undefined-function
         'mcp-server-lib-test--handler-to-be-undefined
-      (mcp-server-lib-test--check-tool-call-error
+      (mcp-server-lib-test--check-tool-call-error-response
           "undefined-handler-tool"
         ;; Try to call the tool - should return an error
         (mcp-server-lib-test--check-jsonrpc-error
@@ -4072,8 +3739,7 @@ optional parameters are provided."
 (ert-deftest mcp-server-lib-test-ert-process-tool-response-success ()
   "Test `mcp-server-lib-ert-process-tool-response' on a success response."
   ;; Create a mock successful tool response with JSON content
-  (let* ((json-data
-          '((status . "ok") (count . 42) (items . ["a" "b" "c"])))
+  (let* ((json-data '((status . "ok") (count . 42) (items . ["a" "b" "c"])))
          (json-string (json-encode json-data))
          (response
           `((jsonrpc . "2.0")
@@ -4082,8 +3748,7 @@ optional parameters are provided."
              .
              ((content . [((type . "text") (text . ,json-string))])
               (isError . :json-false)))))
-         (parsed-result
-          (mcp-server-lib-ert-process-tool-response response)))
+         (parsed-result (mcp-server-lib-ert-process-tool-response response)))
     ;; Verify the parsed JSON matches expected structure
     (should (equal "ok" (alist-get 'status parsed-result)))
     (should (equal 42 (alist-get 'count parsed-result)))
@@ -4116,8 +3781,7 @@ optional parameters are provided."
   (let ((response-with-error
          `((jsonrpc . "2.0")
            (id . 789)
-           (error .
-                  ((code . -32600) (message . "Invalid Request"))))))
+           (error . ((code . -32600) (message . "Invalid Request"))))))
     (should-error
      (mcp-server-lib-ert-process-tool-response response-with-error)))
 
@@ -4131,62 +3795,66 @@ optional parameters are provided."
 (ert-deftest mcp-server-lib-test-parse-error ()
   "Test that invalid JSON input returns a parse error."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    "This is not valid JSON"
-    mcp-server-lib-jsonrpc-error-parse
-    "Parse error: JSON readtable error: 84")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     "This is not valid JSON"
+     mcp-server-lib-jsonrpc-error-parse
+     "Parse error: JSON readtable error: 84")))
 
 (ert-deftest mcp-server-lib-test-method-not-found ()
   "Test that unknown methods return method-not-found error."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    (json-encode
-     '(("jsonrpc" . "2.0") ("method" . "unknown/method") ("id" . 99)))
-    mcp-server-lib-jsonrpc-error-method-not-found
-    "Method not found: unknown/method")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     (json-encode
+      '(("jsonrpc" . "2.0") ("method" . "unknown/method") ("id" . 99)))
+     mcp-server-lib-jsonrpc-error-method-not-found
+     "Method not found: unknown/method")))
 
 (ert-deftest mcp-server-lib-test-invalid-jsonrpc ()
   "Test that valid JSON that is not JSON-RPC returns an invalid request error."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    (json-encode '(("name" . "Test Object") ("value" . 42)))
-    mcp-server-lib-jsonrpc-error-invalid-request
-    "Invalid Request: Not JSON-RPC 2.0")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     (json-encode '(("name" . "Test Object") ("value" . 42)))
+     mcp-server-lib-jsonrpc-error-invalid-request
+     "Invalid Request: Not JSON-RPC 2.0")))
 
 (ert-deftest mcp-server-lib-test-invalid-jsonrpc-older-version ()
   "Test that JSON-RPC with older version (1.1) is rejected properly."
   (mcp-server-lib-test--check-invalid-jsonrpc-version "1.1"))
 
-(ert-deftest mcp-server-lib-test-invalid-jsonrpc-non-standard-version
-    ()
+(ert-deftest mcp-server-lib-test-invalid-jsonrpc-non-standard-version ()
   "Test that JSON-RPC with non-standard version string is rejected properly."
   (mcp-server-lib-test--check-invalid-jsonrpc-version "non-standard"))
 
 (ert-deftest mcp-server-lib-test-invalid-jsonrpc-missing-id ()
   "Test that JSON-RPC request lacking the `id` key is rejected properly."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    (json-encode '(("jsonrpc" . "2.0") ("method" . "tools/list")))
-    mcp-server-lib-jsonrpc-error-invalid-request
-    "Invalid Request: Missing required 'id' field")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     (json-encode '(("jsonrpc" . "2.0") ("method" . "tools/list")))
+     mcp-server-lib-jsonrpc-error-invalid-request
+     "Invalid Request: Missing required 'id' field")))
 
 (ert-deftest mcp-server-lib-test-invalid-jsonrpc-missing-method ()
   "Test that JSON-RPC request lacking the `method` key is rejected properly."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--check-jsonrpc-error
-    (json-encode '(("jsonrpc" . "2.0") ("id" . 42)))
-    mcp-server-lib-jsonrpc-error-invalid-request
-    "Invalid Request: Missing required 'method' field")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-jsonrpc-error
+     (json-encode '(("jsonrpc" . "2.0") ("id" . 42)))
+     mcp-server-lib-jsonrpc-error-invalid-request
+     "Invalid Request: Missing required 'method' field")))
 
 ;;; `mcp-server-lib-process-jsonrpc-parsed' tests
 
@@ -4196,8 +3864,7 @@ optional parameters are provided."
     ;; Response should be a parsed alist, not a string
     (should (listp response))
     (should (alist-get 'result response))
-    (should
-     (arrayp (alist-get 'tools (alist-get 'result response))))))
+    (should (arrayp (alist-get 'tools (alist-get 'result response))))))
 
 ;;; Logging tests
 
@@ -4206,31 +3873,32 @@ optional parameters are provided."
   (setq mcp-server-lib-log-io t)
 
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (let* ((request (mcp-server-lib-create-tools-list-request))
-          (response
-           (mcp-server-lib-process-jsonrpc
-            request mcp-server-lib-ert-server-id)))
+    :tools nil
+    :resources
+    nil
+    (let* ((request (mcp-server-lib-create-tools-list-request))
+           (response
+            (mcp-server-lib-process-jsonrpc
+             request mcp-server-lib-ert-server-id)))
 
-     (let ((log-buffer (get-buffer "*mcp-server-lib-log*")))
-       (should log-buffer)
+      (let ((log-buffer (get-buffer "*mcp-server-lib-log*")))
+        (should log-buffer)
 
-       (with-current-buffer log-buffer
-         (let ((content (buffer-string))
-               (expected-suffix
-                (concat
-                 "-> (request) [server:"
-                 mcp-server-lib-ert-server-id
-                 "] ["
-                 request
-                 "]\n"
-                 "<- (response) [server:"
-                 mcp-server-lib-ert-server-id
-                 "] ["
-                 response
-                 "]\n")))
-           (should (string-suffix-p expected-suffix content)))))))
+        (with-current-buffer log-buffer
+          (let ((content (buffer-string))
+                (expected-suffix
+                 (concat
+                  "-> (request) [server:"
+                  mcp-server-lib-ert-server-id
+                  "] ["
+                  request
+                  "]\n"
+                  "<- (response) [server:"
+                  mcp-server-lib-ert-server-id
+                  "] ["
+                  response
+                  "]\n")))
+            (should (string-suffix-p expected-suffix content)))))))
 
   (setq mcp-server-lib-log-io nil))
 
@@ -4239,12 +3907,12 @@ optional parameters are provided."
   (setq mcp-server-lib-log-io nil)
 
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (let ((request (mcp-server-lib-create-tools-list-request)))
-     (mcp-server-lib-process-jsonrpc
-      request mcp-server-lib-ert-server-id)
-     (should-not (get-buffer "*mcp-server-lib-log*")))))
+    :tools nil
+    :resources
+    nil
+    (let ((request (mcp-server-lib-create-tools-list-request)))
+      (mcp-server-lib-process-jsonrpc request mcp-server-lib-ert-server-id)
+      (should-not (get-buffer "*mcp-server-lib-log*")))))
 
 ;;; Misc tests
 
@@ -4259,9 +3927,7 @@ optional parameters are provided."
 
     (let ((tools (mcp-server-lib-test--get-tool-list)))
       (should (= 1 (length tools)))
-      (should
-       (string=
-        "persistent-tool" (alist-get 'name (aref tools 0)))))))
+      (should (string= "persistent-tool" (alist-get 'name (aref tools 0)))))))
 
 (ert-deftest mcp-server-lib-test-interactive-commands ()
   "Verify that all package commands are interactive."
@@ -4272,8 +3938,7 @@ optional parameters are provided."
   (should (commandp #'mcp-server-lib-reset-metrics))
   (should (commandp #'mcp-server-lib-show-metrics)))
 
-(ert-deftest mcp-server-lib-test-describe-setup-shows-stopped-status
-    ()
+(ert-deftest mcp-server-lib-test-describe-setup-shows-stopped-status ()
   "Test that describe-setup shows stopped status when server is stopped."
   (mcp-server-lib-test--do-describe-setup-test
       mcp-server-lib-test--describe-setup-stopped-regexp))
@@ -4325,16 +3990,16 @@ metrics."
          :name "Mouse Resource"
          :mime-type "text/plain"))
       (mcp-server-lib-ert-with-server
-       :tools t
-       :resources t
-       :instructions "Use the apple tool first."
-       ;; Call some tools on alpha to generate metrics
-       (dotimes (_ 42)
-         (mcp-server-lib-ert-call-tool "apple-tool" nil))
-       (dotimes (_ 10)
-         (mcp-server-lib-ert-call-tool "zebra-tool" nil))
-       (mcp-server-lib-test--do-describe-setup-test
-           mcp-server-lib-test--describe-setup-comprehensive-regexp)))))
+        :tools t
+        :resources t
+        :instructions "Use the apple tool first."
+        ;; Call some tools on alpha to generate metrics
+        (dotimes (_ 42)
+          (mcp-server-lib-ert-call-tool "apple-tool" nil))
+        (dotimes (_ 10)
+          (mcp-server-lib-ert-call-tool "zebra-tool" nil))
+        (mcp-server-lib-test--do-describe-setup-test
+            mcp-server-lib-test--describe-setup-comprehensive-regexp)))))
 
 (ert-deftest mcp-server-lib-test-describe-setup-empty-state ()
   "Test that describe-setup handles empty state correctly.
@@ -4350,10 +4015,9 @@ register a server and so make the state non-empty."
 
 (ert-deftest mcp-server-lib-test-describe-setup-nil-metrics ()
   "Test that describe-setup handles nil metrics correctly."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-string
-        :id "test-tool"
-        :description "Test tool"))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                     :id "test-tool"
+                                     :description "Test tool"))
     (mcp-server-lib-test--do-describe-setup-test
         mcp-server-lib-test--describe-setup-nil-metrics-regexp)))
 
@@ -4375,25 +4039,21 @@ but NO `Instructions:' line and NO `Refcount:' line, because the legacy
 `mcp-server-lib-register-tool' shim does not populate
 `mcp-server-lib--servers'.")
 
-(ert-deftest mcp-server-lib-test-describe-setup-legacy-register-tool
-    ()
+(ert-deftest mcp-server-lib-test-describe-setup-legacy-register-tool ()
   "Legacy `register-tool' produces a server block without metadata fields.
 The server-id appears in the Servers section because tools are
 registered under it, but Instructions/Refcount lines are absent — those
 are sourced only from `mcp-server-lib--servers', which the legacy shim
 does not touch."
-  (with-suppressed-warnings ((obsolete mcp-server-lib-register-tool)
-                             (obsolete
-                              mcp-server-lib-unregister-tool))
-    (unwind-protect
-        (progn
-          (mcp-server-lib-register-tool
-           #'mcp-server-lib-test--return-string
-           :id "legacy-tool"
-           :description "Legacy tool")
-          (mcp-server-lib-test--do-describe-setup-test
-              mcp-server-lib-test--describe-setup-legacy-regexp))
-      (mcp-server-lib-unregister-tool "legacy-tool"))))
+  (unwind-protect
+      (progn
+        (funcall mcp-server-lib-test--legacy-register-tool
+                 #'mcp-server-lib-test--return-string
+                 :id "legacy-tool"
+                 :description "Legacy tool")
+        (mcp-server-lib-test--do-describe-setup-test
+            mcp-server-lib-test--describe-setup-legacy-regexp))
+    (funcall mcp-server-lib-test--legacy-unregister-tool "legacy-tool")))
 
 ;;; `mcp-server-lib-with-error-handling' tests
 
@@ -4411,16 +4071,12 @@ does not touch."
 (ert-deftest mcp-server-lib-test-with-error-handling-error-message ()
   "Test that `mcp-server-lib-with-error-handling' formats errors correctly."
   (condition-case err
-      (mcp-server-lib-with-error-handling
-       (error "Original error message"))
+      (mcp-server-lib-with-error-handling (error "Original error message"))
     (mcp-server-lib-tool-error
      (should
-      (string-match
-       "Error: (error \"Original error message\")" (cadr err))))))
+      (string-match "Error: (error \"Original error message\")" (cadr err))))))
 
-(ert-deftest
-    mcp-server-lib-test-with-error-handling-multiple-expressions
-    ()
+(ert-deftest mcp-server-lib-test-with-error-handling-multiple-expressions ()
   "Test that `mcp-server-lib-with-error-handling' handles multiple forms."
   (let ((result
          (mcp-server-lib-with-error-handling
@@ -4434,12 +4090,10 @@ does not touch."
   "Installed path is the stdio script under the configured directory."
   (let* ((mcp-server-lib-install-directory "/tmp/mcp-test-dir")
          (path (mcp-server-lib-installed-script-path)))
-    (should
-     (string= "emacs-mcp-stdio.sh" (file-name-nondirectory path)))
+    (should (string= "emacs-mcp-stdio.sh" (file-name-nondirectory path)))
     (should
      (string=
-      (file-name-as-directory
-       mcp-server-lib-install-directory)
+      (file-name-as-directory mcp-server-lib-install-directory)
       (file-name-directory path)))))
 
 (ert-deftest mcp-server-lib-test-install ()
@@ -4450,11 +4104,8 @@ does not touch."
         (progn
           (cl-letf (((symbol-function 'yes-or-no-p) (lambda (_) t)))
             (mcp-server-lib-install))
-          (should
-           (file-exists-p (mcp-server-lib-installed-script-path)))
-          (should
-           (file-executable-p
-            (mcp-server-lib-installed-script-path))))
+          (should (file-exists-p (mcp-server-lib-installed-script-path)))
+          (should (file-executable-p (mcp-server-lib-installed-script-path))))
       (delete-directory temp-dir t))))
 
 (ert-deftest mcp-server-lib-test-install-overwrite ()
@@ -4516,7 +4167,8 @@ does not touch."
         :description "Tool for testing metrics"))
     ;; Make some operations to generate metrics
     (mcp-server-lib-process-jsonrpc
-     (mcp-server-lib-create-tools-list-request 100)
+     (mcp-server-lib-create-tools-list-request
+      100)
      mcp-server-lib-ert-server-id)
     (mcp-server-lib-test--call-tool "metrics-test-tool" 101)
     (mcp-server-lib-test--call-tool "metrics-test-tool" 102)
@@ -4524,8 +4176,7 @@ does not touch."
     ;; Verify non-zero before reset
     (let ((summary-before (mcp-server-lib-metrics-summary)))
       (should (stringp summary-before))
-      (should-not
-       (string-match "^MCP metrics: 0 calls" summary-before)))
+      (should-not (string-match "^MCP metrics: 0 calls" summary-before)))
 
     ;; Reset
     (mcp-server-lib-reset-metrics)
@@ -4537,13 +4188,13 @@ does not touch."
 
 (ert-deftest mcp-server-lib-test-show-metrics ()
   "Test metrics display command."
-  (mcp-server-lib-test--with-tools
-      ((#'mcp-server-lib-test--return-string
-        :id "display-test-tool"
-        :description "Tool for testing display"))
+  (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                     :id "display-test-tool"
+                                     :description "Tool for testing display"))
     ;; Generate some metrics
     (mcp-server-lib-process-jsonrpc
-     (mcp-server-lib-create-tools-list-request 200)
+     (mcp-server-lib-create-tools-list-request
+      200)
      mcp-server-lib-ert-server-id)
     (mcp-server-lib-test--call-tool "display-test-tool" 201)
 
@@ -4559,20 +4210,15 @@ does not touch."
           "Method Calls:\nMethod +Calls +Errors +Error %\n-" content))
         ;; Should have at least 1 tools/list call from our test
         (should (string-match "tools/list\\s-+\\([0-9]+\\)" content))
-        (let ((tools-list-count
-               (string-to-number (match-string 1 content))))
+        (let ((tools-list-count (string-to-number (match-string 1 content))))
           (should (>= tools-list-count 1)))
 
+        (should (string-match "Notifications:\nNotification +Calls\n-" content))
         (should
-         (string-match
-          "Notifications:\nNotification +Calls\n-" content))
-        (should
-         (string-match
-          "Tool Usage:\nTool +Calls +Errors +Error %\n-" content))
+         (string-match "Tool Usage:\nTool +Calls +Errors +Error %\n-" content))
         ;; Should have exactly 1 call to our test tool
         (should
-         (string-match
-          "display-test-tool\\s-+1\\s-+0\\s-+0\\.0%" content))
+         (string-match "display-test-tool\\s-+1\\s-+0\\s-+0\\.0%" content))
         (should (string-match "Summary:" content))
         (should (string-match "Methods: [0-9]+ calls" content))
         (should (string-match "Tools: [0-9]+ calls" content))))))
@@ -4581,25 +4227,25 @@ does not touch."
   "Test that starting the server resets metrics."
   ;; First part: generate metrics and verify they exist
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-process-jsonrpc
-    (mcp-server-lib-create-tools-list-request 100)
-    mcp-server-lib-ert-server-id)
-   ;; Verify metrics exist
-   (let ((summary (mcp-server-lib-metrics-summary)))
-     (should (stringp summary))
-     ;; Should show at least 2 calls (initialize + tools/list)
-     (should
-      (string-match
-       "[2-9][0-9]* calls\\|[0-9][0-9]+ calls" summary))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-process-jsonrpc
+     (mcp-server-lib-create-tools-list-request
+      100)
+     mcp-server-lib-ert-server-id)
+    ;; Verify metrics exist
+    (let ((summary (mcp-server-lib-metrics-summary)))
+      (should (stringp summary))
+      ;; Should show at least 2 calls (initialize + tools/list)
+      (should (string-match "[2-9][0-9]* calls\\|[0-9][0-9]+ calls" summary))))
   ;; Second part: start server again and verify metrics were reset
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   ;; After server restart, only the initialize call should be counted
-   (let ((summary (mcp-server-lib-metrics-summary)))
-     (should (string-match "^MCP metrics: [12] calls" summary)))))
+    :tools nil
+    :resources nil
+    ;; After server restart, only the initialize call should be counted
+    (let ((summary (mcp-server-lib-metrics-summary)))
+      (should (string-match "^MCP metrics: [12] calls" summary)))))
 
 (ert-deftest mcp-server-lib-test-metrics-on-stop ()
   "Test metrics display on server stop."
@@ -4608,10 +4254,9 @@ does not touch."
              ((symbol-function 'message)
               (lambda (fmt &rest args)
                 (push (apply #'format fmt args) messages))))
-    (mcp-server-lib-test--with-tools
-        ((#'mcp-server-lib-test--return-string
-          :id "stop-test-tool"
-          :description "Tool for testing stop"))
+    (mcp-server-lib-test--with-tools ((#'mcp-server-lib-test--return-string
+                                       :id "stop-test-tool"
+                                       :description "Tool for testing stop"))
       ;; Generate some metrics
       (mcp-server-lib-test--call-tool "stop-test-tool" 300))
 
@@ -4627,38 +4272,34 @@ does not touch."
 (ert-deftest mcp-server-lib-test-resources-list-empty ()
   "Test resources/list with no registered resources."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources
-   nil
-   (mcp-server-lib-test--check-no-resources)))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--check-no-resources)))
 
 (ert-deftest mcp-server-lib-test-register-resource ()
   "Test registering a direct resource."
-  (mcp-server-lib-test--with-resources
-      (("test://resource1"
-        #'mcp-server-lib-test--return-string
-        :name "Test Resource"
-        :description "A test resource"
-        :mime-type "text/plain"))))
+  (mcp-server-lib-test--with-resources (("test://resource1"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Test Resource"
+                                         :description "A test resource"
+                                         :mime-type "text/plain"))))
 
 (ert-deftest mcp-server-lib-test-register-resource-minimal ()
   "Test registering a resource with only required fields."
-  (mcp-server-lib-test--with-resources
-      (("test://minimal"
-        #'mcp-server-lib-test--return-string
-        :name "Minimal Resource"))
+  (mcp-server-lib-test--with-resources (("test://minimal"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Minimal Resource"))
     ;; Verify resource can be read without mime-type
     (mcp-server-lib-ert-verify-resource-read
-     "test://minimal"
-     '((uri . "test://minimal") (text . "test result")))))
+     "test://minimal" '((uri . "test://minimal") (text . "test result")))))
 
 (ert-deftest mcp-server-lib-test-resources-read ()
   "Test reading a resource."
-  (mcp-server-lib-test--with-resources
-      (("test://resource1"
-        #'mcp-server-lib-test--return-string
-        :name "Test Resource"
-        :mime-type "text/plain"))
+  (mcp-server-lib-test--with-resources (("test://resource1"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Test Resource"
+                                         :mime-type "text/plain"))
     ;; Read the resource
     (mcp-server-lib-ert-verify-resource-read
      "test://resource1"
@@ -4668,279 +4309,252 @@ does not touch."
 
 (ert-deftest mcp-server-lib-test-resources-read-handler-nil ()
   "Test that a nil-returning resource handler yields empty text."
-  (mcp-server-lib-test--with-resources
-      (("test://nil-resource"
-        #'mcp-server-lib-test--return-nil
-        :name "Nil Resource"))
+  (mcp-server-lib-test--with-resources (("test://nil-resource"
+                                         #'mcp-server-lib-test--return-nil
+                                         :name "Nil Resource"))
     ;; Read the resource
     (mcp-server-lib-ert-verify-resource-read
-     "test://nil-resource"
-     '((uri . "test://nil-resource") (text . nil)))))
+     "test://nil-resource" '((uri . "test://nil-resource") (text . nil)))))
 
 (ert-deftest mcp-server-lib-test-resources-read-not-found ()
   "Test reading a non-existent resource returns error."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--read-resource-error
-    "test://nonexistent"
-    mcp-server-lib-jsonrpc-error-invalid-params
-    "Resource not found: test://nonexistent")))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--read-resource-error-response
+     "test://nonexistent"
+     mcp-server-lib-jsonrpc-error-invalid-params
+     "Resource not found: test://nonexistent")))
 
 (ert-deftest mcp-server-lib-test-register-resource-duplicate ()
   "Test registering the same resource twice increments ref count."
-  (mcp-server-lib-test--with-obsolete-resource-api
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
     (unwind-protect
         (progn
-          (mcp-server-lib-register-resource
-           "test://resource1"
-           #'mcp-server-lib-test--return-string
-           :name "Test Resource")
+          (funcall mcp-server-lib-test--legacy-register-resource
+                   "test://resource1"
+                   #'mcp-server-lib-test--return-string
+                   :name "Test Resource")
           (unwind-protect
               (progn
-                (mcp-server-lib-register-resource
-                 "test://resource1"
-                 #'mcp-server-lib-test--return-string
-                 :name "Test Resource")
+                (funcall mcp-server-lib-test--legacy-register-resource
+                         "test://resource1"
+                         #'mcp-server-lib-test--return-string
+                         :name "Test Resource")
                 ;; Two registrations under same URI: list still contains
                 ;; one entry.
                 (mcp-server-lib-test--check-single-resource
-                 '((uri . "test://resource1")
-                   (name . "Test Resource"))))
-            (mcp-server-lib-unregister-resource "test://resource1"))
+                 '((uri . "test://resource1") (name . "Test Resource"))))
+            (funcall mcp-server-lib-test--legacy-unregister-resource
+                     "test://resource1"))
           ;; After inner unregister (ref count 2 -> 1); resource still
           ;; listed because outer registration is still active.
           (mcp-server-lib-test--check-single-resource
            '((uri . "test://resource1") (name . "Test Resource"))))
-      (mcp-server-lib-unregister-resource "test://resource1"))
+      (funcall mcp-server-lib-test--legacy-unregister-resource
+               "test://resource1"))
     ;; After outer unregister (ref count 1 -> 0); resource no longer
     ;; listed.
     (mcp-server-lib-test--check-no-resources)))
 
-(ert-deftest mcp-server-lib-test-register-resource-explicit-server-id
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-explicit-server-id ()
   "Round-trip the obsolete `register-resource' shims with explicit :server-id.
 Exercises the legacy shim's `:server-id' extraction (which strips
 `:server-id' from the property list before forwarding to the validator)
 and `unregister-resource''s optional SERVER-ID argument."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource)
-                             (obsolete
-                              mcp-server-lib-unregister-resource))
-    (let ((mcp-server-lib-ert-server-id "shim-server"))
-      (mcp-server-lib-ert-with-server
-       :tools nil
-       :resources nil
-       (mcp-server-lib-register-resource
-        "shim://resource"
-        #'mcp-server-lib-test--return-string
-        :name "Shim Resource"
-        :server-id "shim-server")
-       (mcp-server-lib-test--check-single-resource
-        '((uri . "shim://resource") (name . "Shim Resource")))
-       (should
-        (mcp-server-lib-unregister-resource
-         "shim://resource" "shim-server"))
-       (mcp-server-lib-test--check-no-resources)))))
+  (let ((mcp-server-lib-ert-server-id "shim-server"))
+    (mcp-server-lib-ert-with-server
+      :tools nil
+      :resources
+      nil
+      (funcall mcp-server-lib-test--legacy-register-resource
+               "shim://resource"
+               #'mcp-server-lib-test--return-string
+               :name "Shim Resource"
+               :server-id "shim-server")
+      (mcp-server-lib-test--check-single-resource
+       '((uri . "shim://resource") (name . "Shim Resource")))
+      (should
+       (funcall mcp-server-lib-test--legacy-unregister-resource
+                "shim://resource"
+                "shim-server"))
+      (mcp-server-lib-test--check-no-resources))))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-duplicate-server-id-rejected
+(ert-deftest mcp-server-lib-test-register-resource-duplicate-server-id-rejected
     ()
   "Duplicate `:server-id' in obsolete `register-resource' shim is rejected.
 The previous implementation silently used the first `:server-id' and
 discarded subsequent occurrences via `plist-remove'."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource)
-                             (obsolete
-                              mcp-server-lib-unregister-resource))
-    (should-error
-     (mcp-server-lib-register-resource
-      "dup-sid://r"
-      #'mcp-server-lib-test--return-string
-      :server-id "dup-sid-first"
-      :name "r"
-      :server-id "dup-sid-second")
-     :type 'error)
-    ;; Rejection must leave no orphan resource under either server-id.
-    (should-not
-     (mcp-server-lib-unregister-resource
-      "dup-sid://r" "dup-sid-first"))
-    (should-not
-     (mcp-server-lib-unregister-resource
-      "dup-sid://r" "dup-sid-second"))))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-resource
+            "dup-sid://r"
+            #'mcp-server-lib-test--return-string
+            :server-id "dup-sid-first"
+            :name "r"
+            :server-id "dup-sid-second")
+   :type 'error)
+  ;; Rejection must leave no orphan resource under either server-id.
+  (should-not
+   (funcall mcp-server-lib-test--legacy-unregister-resource
+            "dup-sid://r"
+            "dup-sid-first"))
+  (should-not
+   (funcall mcp-server-lib-test--legacy-unregister-resource
+            "dup-sid://r"
+            "dup-sid-second")))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-trailing-server-id-rejected
+(ert-deftest mcp-server-lib-test-register-resource-trailing-server-id-rejected
     ()
   "Trailing `:server-id' (no value) in obsolete `register-resource' rejected.
 The previous implementation silently defaulted the server-id to
 \"default\" because `plist-get' returned nil for the dangling key."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource)
-                             (obsolete
-                              mcp-server-lib-unregister-resource))
-    (unwind-protect
-        (should-error
-         (mcp-server-lib-register-resource
-          "trail-sid://r"
-          #'mcp-server-lib-test--return-string
-          :name "r"
-          :server-id)
-         :type 'error)
-      (mcp-server-lib-unregister-resource "trail-sid://r"))))
+  (unwind-protect
+      (should-error
+       (funcall mcp-server-lib-test--legacy-register-resource
+                "trail-sid://r"
+                #'mcp-server-lib-test--return-string
+                :name "r"
+                :server-id)
+       :type 'error)
+    (funcall mcp-server-lib-test--legacy-unregister-resource "trail-sid://r")))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-non-string-server-id-rejected
+(ert-deftest mcp-server-lib-test-register-resource-non-string-server-id-rejected
     ()
   "Non-string `:server-id' in obsolete `register-resource' shim is rejected.
 Mirrors the obsolete `register-tool' contract: a non-string value
 would otherwise be used as a hash key and create an orphan
 registration."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource))
-    (should-error
-     (mcp-server-lib-register-resource
-      "non-str-sid://r"
-      #'mcp-server-lib-test--return-string
-      :name "r"
-      :server-id 42)
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-resource
+            "non-str-sid://r"
+            #'mcp-server-lib-test--return-string
+            :name "r"
+            :server-id 42)
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-duplicate-property-rejected
+(ert-deftest mcp-server-lib-test-register-resource-duplicate-property-rejected
     ()
   "Duplicate property key in obsolete `register-resource' shim is rejected.
 Mirrors the bundled `register-server' contract: a re-added `:name'
 would otherwise silently keep the first value via `plist-get'."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource))
-    (should-error
-     (mcp-server-lib-register-resource
-      "dup-name://r"
-      #'mcp-server-lib-test--return-string
-      :name "first"
-      :name "second")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-resource
+            "dup-name://r"
+            #'mcp-server-lib-test--return-string
+            :name "first"
+            :name "second")
+   :type 'error))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-unknown-property-rejected
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-unknown-property-rejected ()
   "Unknown property key in obsolete `register-resource' shim is rejected.
 Mirrors the bundled `register-server' contract: a typo'd key would
 otherwise be silently ignored."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource))
-    (should-error
-     (mcp-server-lib-register-resource
-      "unknown-prop://r"
-      #'mcp-server-lib-test--return-string
-      :name "r"
-      :typo "x")
-     :type 'error)))
+  (should-error
+   (funcall mcp-server-lib-test--legacy-register-resource
+            "unknown-prop://r"
+            #'mcp-server-lib-test--return-string
+            :name "r"
+            :typo "x")
+   :type 'error))
 
-(ert-deftest mcp-server-lib-test-register-resource-error-missing-name
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-missing-name ()
   "Test that resource registration with missing :name produces an error."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   #'mcp-server-lib-test--return-string
-   :description "Resource without name"))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    #'mcp-server-lib-test--return-string
+    :description "Resource without name"))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-error-missing-handler
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-missing-handler ()
   "Test that resource registration with non-function handler produces an error."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   "not-a-function"
-   :name "Test Resource"))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    "not-a-function"
+    :name "Test Resource"))
 
-(ert-deftest mcp-server-lib-test-register-resource-error-missing-uri
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-missing-uri ()
   "Test that resource registration with nil URI produces an error."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   nil
-   #'mcp-server-lib-test--return-string
-   :name "Test Resource"))
+      mcp-server-lib-test--legacy-register-resource
+    nil
+    #'mcp-server-lib-test--return-string
+    :name "Test Resource"))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-error-non-string-uri
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-non-string-uri ()
   "Test that non-string URI is rejected."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   42
-   #'mcp-server-lib-test--return-string
-   :name "Test Resource"))
+      mcp-server-lib-test--legacy-register-resource
+    42
+    #'mcp-server-lib-test--return-string
+    :name "Test Resource"))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-error-non-string-name
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-non-string-name ()
   "Test that non-string :name is rejected."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   #'mcp-server-lib-test--return-string
-   :name 42))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    #'mcp-server-lib-test--return-string
+    :name 42))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-error-non-string-description
+(ert-deftest mcp-server-lib-test-register-resource-error-non-string-description
     ()
   "Test that non-string :description is rejected."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   #'mcp-server-lib-test--return-string
-   :name "Test Resource"
-   :description 42))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    #'mcp-server-lib-test--return-string
+    :name "Test Resource"
+    :description 42))
 
-(ert-deftest
-    mcp-server-lib-test-register-resource-error-non-string-mime-type
-    ()
+(ert-deftest mcp-server-lib-test-register-resource-error-non-string-mime-type ()
   "Test that non-string :mime-type is rejected."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   #'mcp-server-lib-test--return-string
-   :name "Test Resource"
-   :mime-type 42))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    #'mcp-server-lib-test--return-string
+    :name "Test Resource"
+    :mime-type 42))
 
 (ert-deftest mcp-server-lib-test-unregister-resource-nonexistent ()
   "Test `mcp-server-lib-unregister-resource' on a missing resource."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-unregister-resource))
-    (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     (should-not
-      (mcp-server-lib-unregister-resource "test://nonexistent")))))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
+    (should-not
+     (funcall mcp-server-lib-test--legacy-unregister-resource
+              "test://nonexistent"))))
 
-(ert-deftest
-    mcp-server-lib-test-unregister-resource-returns-t-on-decrement
-    ()
+(ert-deftest mcp-server-lib-test-unregister-resource-returns-t-on-decrement ()
   "`mcp-server-lib-unregister-resource' returns t when ref-count is decremented.
 A non-removing call (entry still registered because its reference count
 was greater than one) must return t for a static URI, matching the
 docstring contract that t means the resource was found."
-  (mcp-server-lib-test--with-obsolete-resource-api
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
     (unwind-protect
         (progn
-          (mcp-server-lib-register-resource
-           "rc://r"
-           #'mcp-server-lib-test--return-string
-           :name "r")
-          (mcp-server-lib-register-resource
-           "rc://r"
-           #'mcp-server-lib-test--return-string
-           :name "r")
+          (funcall mcp-server-lib-test--legacy-register-resource
+                   "rc://r"
+                   #'mcp-server-lib-test--return-string
+                   :name "r")
+          (funcall mcp-server-lib-test--legacy-register-resource
+                   "rc://r"
+                   #'mcp-server-lib-test--return-string
+                   :name "r")
           ;; ref-count 2 -> 1: returns t even though entry remains.
-          (should (mcp-server-lib-unregister-resource "rc://r"))
+          (should
+           (funcall mcp-server-lib-test--legacy-unregister-resource "rc://r"))
           (mcp-server-lib-test--check-single-resource
            '((uri . "rc://r") (name . "r"))))
-      (mcp-server-lib-unregister-resource "rc://r"))))
+      (funcall mcp-server-lib-test--legacy-unregister-resource "rc://r"))))
 
 (ert-deftest
     mcp-server-lib-test-unregister-resource-template-returns-t-on-decrement
@@ -4949,34 +4563,38 @@ docstring contract that t means the resource was found."
 Templates take a separate dispatch path from static URIs in
 `mcp-server-lib-unregister-resource'; pin the same contract for the
 template branch."
-  (mcp-server-lib-test--with-obsolete-resource-api
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
     (unwind-protect
         (progn
-          (mcp-server-lib-register-resource
-           "rc://{id}"
-           #'mcp-server-lib-test--resource-template-handler-dump-params
-           :name "t")
-          (mcp-server-lib-register-resource
-           "rc://{id}"
-           #'mcp-server-lib-test--resource-template-handler-dump-params
-           :name "t")
+          (funcall mcp-server-lib-test--legacy-register-resource
+                   "rc://{id}"
+                   #'mcp-server-lib-test--resource-template-handler-dump-params
+                   :name "t")
+          (funcall mcp-server-lib-test--legacy-register-resource
+                   "rc://{id}"
+                   #'mcp-server-lib-test--resource-template-handler-dump-params
+                   :name "t")
           ;; ref-count 2 -> 1: returns t even though template remains.
-          (should (mcp-server-lib-unregister-resource "rc://{id}"))
+          (should
+           (funcall mcp-server-lib-test--legacy-unregister-resource
+                    "rc://{id}"))
           (mcp-server-lib-test--check-templates
            '(((uriTemplate . "rc://{id}") (name . "t")))))
-      (mcp-server-lib-unregister-resource "rc://{id}"))))
+      (funcall mcp-server-lib-test--legacy-unregister-resource "rc://{id}"))))
 
 (ert-deftest mcp-server-lib-test-resources-list-multiple ()
   "Test listing multiple registered resources."
-  (mcp-server-lib-test--with-resources
-      (("test://resource1"
-        #'mcp-server-lib-test--return-string
-        :name "First Resource"
-        :description "The first test resource")
-       ("test://resource2"
-        #'mcp-server-lib-test--return-string
-        :name "Second Resource"
-        :mime-type "text/markdown"))
+  (mcp-server-lib-test--with-resources (("test://resource1"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "First Resource"
+                                         :description "The first test resource")
+                                        ("test://resource2"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Second Resource"
+                                         :mime-type "text/markdown"))
     ;; Verify both resources are listed
     (let ((resources (mcp-server-lib-ert-get-resource-list)))
       (should (= 2 (length resources)))
@@ -4991,16 +4609,13 @@ template branch."
         (should resource1)
         (should (equal (alist-get 'name resource1) "First Resource"))
         (should
-         (equal
-          (alist-get 'description resource1)
-          "The first test resource"))
+         (equal (alist-get 'description resource1) "The first test resource"))
         (should-not (alist-get 'mimeType resource1))
         ;; Verify second resource
         (should resource2)
         (should (equal (alist-get 'name resource2) "Second Resource"))
         (should-not (alist-get 'description resource2))
-        (should
-         (equal (alist-get 'mimeType resource2) "text/markdown"))))))
+        (should (equal (alist-get 'mimeType resource2) "text/markdown"))))))
 
 (ert-deftest mcp-server-lib-test-resources-read-handler-error ()
   "Test that resource handler errors yield a JSON-RPC error and bump metrics."
@@ -5008,19 +4623,18 @@ template branch."
       (("test://error-resource"
         #'mcp-server-lib-test--generic-error-handler
         :name "Error Resource"))
-    (mcp-server-lib-test--check-resource-read-error
+    (mcp-server-lib-test--check-resource-read-error-response
       "test://error-resource"
       mcp-server-lib-jsonrpc-error-internal
       "Error reading resource test://error-resource: Generic error occurred")))
 
-(ert-deftest mcp-server-lib-test-resource-signal-error-invalid-params
-    ()
+(ert-deftest mcp-server-lib-test-resource-signal-error-invalid-params ()
   "Test signaling invalid params error from resource handler."
   (mcp-server-lib-test--with-resources
       (("test://signal-error"
         #'mcp-server-lib-test--resource-signal-error-invalid-params
         :name "Signal Error Resource"))
-    (mcp-server-lib-test--check-resource-read-error
+    (mcp-server-lib-test--check-resource-read-error-response
       "test://signal-error"
       mcp-server-lib-jsonrpc-error-invalid-params
       "Custom invalid params message")))
@@ -5031,20 +4645,18 @@ template branch."
       (("test://internal-error"
         #'mcp-server-lib-test--resource-signal-error-internal
         :name "Internal Error Resource"))
-    (mcp-server-lib-test--check-resource-read-error
+    (mcp-server-lib-test--check-resource-read-error-response
       "test://internal-error"
       mcp-server-lib-jsonrpc-error-internal
       "Database connection failed")))
 
-(ert-deftest
-    mcp-server-lib-test-resource-regular-error-backward-compat
-    ()
+(ert-deftest mcp-server-lib-test-resource-regular-error-backward-compat ()
   "Test that regular errors still work and return internal error code."
   (mcp-server-lib-test--with-resources
       (("test://regular-error"
         #'mcp-server-lib-test--generic-error-handler
         :name "Regular Error Resource"))
-    (mcp-server-lib-test--check-resource-read-error
+    (mcp-server-lib-test--check-resource-read-error-response
       "test://regular-error"
       mcp-server-lib-jsonrpc-error-internal
       "Error reading resource test://regular-error: Generic error occurred")))
@@ -5057,9 +4669,8 @@ template branch."
         :name "Undefined Handler Resource"))
     (mcp-server-lib-test--with-undefined-function
         'mcp-server-lib-test--handler-to-be-undefined
-      (mcp-server-lib-test--check-resource-read-error
-        "test://undefined-handler"
-        mcp-server-lib-jsonrpc-error-internal
+      (mcp-server-lib-test--check-resource-read-error-response
+        "test://undefined-handler" mcp-server-lib-jsonrpc-error-internal
         (concat
          "Error reading resource test://undefined-handler: "
          (mcp-server-lib-test--emacs-error-message
@@ -5084,8 +4695,7 @@ template branch."
         :name "Doc Template"))
     ;; Verify we can read both types
     (mcp-server-lib-ert-verify-resource-read
-     "test://direct1"
-     '((uri . "test://direct1") (text . "test result")))
+     "test://direct1" '((uri . "test://direct1") (text . "test result")))
     (mcp-server-lib-ert-verify-resource-read
      "org://example.org"
      '((uri . "org://example.org")
@@ -5098,46 +4708,39 @@ template branch."
 Routes through `mcp-server-lib-register-server' to exercise the bundled
 form's `--build-resource-entry' code path."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (should-error
-    (mcp-server-lib-test--register-server
-     :id "default"
-     :resources
-     `((,uri
-        mcp-server-lib-test--resource-template-handler-dump-params
-        :name "Test Template"))))))
+    :tools nil
+    :resources
+    nil
+    (should-error
+     (mcp-server-lib-test--register-server
+      :id "default"
+      :resources
+      `((,uri
+         mcp-server-lib-test--resource-template-handler-dump-params
+         :name "Test Template"))))))
 
 (defun mcp-server-lib-test--assert-invalid-handler-registration
     (handler handler-desc)
   "Check that registering a resource with invalid HANDLER & HANDLER-DESC fails."
   (mcp-server-lib-test--should-error-register
-   mcp-server-lib-register-resource
-   "test://resource"
-   handler
-   :name
-   (format "Resource with %s" handler-desc)))
+      mcp-server-lib-test--legacy-register-resource
+    "test://resource"
+    handler
+    :name (format "Resource with %s" handler-desc)))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-unclosed
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-unclosed ()
   "Test resource template with unclosed variable syntax error."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "org://{filename"))
+  (mcp-server-lib-test--assert-invalid-template-registration "org://{filename"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-unmatched-close
     ()
   "Test resource template with unmatched closing brace syntax error."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "org://filename}"))
+  (mcp-server-lib-test--assert-invalid-template-registration "org://filename}"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-empty
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-empty ()
   "Test resource template with empty variable name syntax error."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "org://{}"))
+  (mcp-server-lib-test--assert-invalid-template-registration "org://{}"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-numeric-variable
@@ -5153,110 +4756,81 @@ form's `--build-resource-entry' code path."
   (mcp-server-lib-test--assert-invalid-template-registration
    "org://{var-name}/content"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-scheme-only
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-scheme-only ()
   "Test resource template with only scheme and no path."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "org://"))
+  (mcp-server-lib-test--assert-invalid-template-registration "org://"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-no-scheme
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-no-scheme ()
   "Test resource template without a scheme."
   (mcp-server-lib-test--assert-invalid-template-registration "{foo}"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-single-colon
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-single-colon
     ()
   "Test resource template with single colon instead of ://."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo:bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo:bar"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-single-slash
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-single-slash
     ()
   "Test resource template with :/ instead of ://."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo:/bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo:/bar"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-no-colon
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-no-colon ()
   "Test resource template with path but no scheme separator."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo/bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo/bar"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-extra-colon
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-extra-colon ()
   "Test resource template with extra colon before ://."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo:://bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo:://bar"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-no-scheme-prefix
     ()
   "Test resource template starting with ://."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "://bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "://bar"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-double-slash-only
     ()
   "Test resource template with // but no scheme."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo//bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo//bar"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-trailing-colon
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-trailing-colon
     ()
   "Test resource template with trailing colon only."
   (mcp-server-lib-test--assert-invalid-template-registration "foo:"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-colon-slash
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-colon-slash ()
   "Test resource template with :/ at end."
   (mcp-server-lib-test--assert-invalid-template-registration "foo:/"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-leading-colon
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-leading-colon
     ()
   "Test resource template starting with colon."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   ":foo//bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration ":foo//bar"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-space-in-scheme
     ()
   "Test resource template with space in scheme."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo bar://baz"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo bar://baz"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-numeric-scheme
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-numeric-scheme
     ()
   "Test resource template with numeric scheme."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "123://bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "123://bar"))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-invalid-syntax-underscore-in-scheme
     ()
   "Test resource template with underscore in scheme."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "foo_bar://baz"))
+  (mcp-server-lib-test--assert-invalid-template-registration "foo_bar://baz"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-hyphen-first
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-hyphen-first
     ()
   "Test resource template with hyphen as first character in scheme."
-  (mcp-server-lib-test--assert-invalid-template-registration
-   "-foo://bar"))
+  (mcp-server-lib-test--assert-invalid-template-registration "-foo://bar"))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-invalid-syntax-empty-string
+(ert-deftest mcp-server-lib-test-resource-template-invalid-syntax-empty-string
     ()
   "Test resource template with empty string."
   (mcp-server-lib-test--assert-invalid-template-registration ""))
@@ -5269,8 +4843,7 @@ form's `--build-resource-entry' code path."
 
 (ert-deftest mcp-server-lib-test-register-resource-nil-handler ()
   "Test resource registration with nil handler fails."
-  (mcp-server-lib-test--assert-invalid-handler-registration
-   nil "nil handler"))
+  (mcp-server-lib-test--assert-invalid-handler-registration nil "nil handler"))
 
 (ert-deftest mcp-server-lib-test-register-resource-string-handler ()
   "Test resource registration with string handler fails."
@@ -5296,13 +4869,12 @@ form's `--build-resource-entry' code path."
        (mimeType . "text/plain")
        (text . "params: ((\"filename\" . \"projects.org\"))")))
     ;; Test non-matching prefix
-    (mcp-server-lib-test--read-resource-error
+    (mcp-server-lib-test--read-resource-error-response
      "file://projects.org"
      mcp-server-lib-jsonrpc-error-invalid-params
      "Resource not found: file://projects.org")))
 
-(ert-deftest mcp-server-lib-test-resource-template-reserved-expansion
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-reserved-expansion ()
   "Test resource template with reserved expansion."
   (mcp-server-lib-test--with-resources
       (("org://{+path}"
@@ -5313,11 +4885,9 @@ form's `--build-resource-entry' code path."
     (mcp-server-lib-ert-verify-resource-read
      "org://folder/subfolder/file.org"
      '((uri . "org://folder/subfolder/file.org")
-       (text
-        . "params: ((\"path\" . \"folder/subfolder/file.org\"))")))))
+       (text . "params: ((\"path\" . \"folder/subfolder/file.org\"))")))))
 
-(ert-deftest mcp-server-lib-test-resource-template-multiple-variables
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-multiple-variables ()
   "Test resource template with multiple variables."
   (mcp-server-lib-test--with-resources
       (("org://{filename}/headline/{+path}"
@@ -5325,25 +4895,22 @@ form's `--build-resource-entry' code path."
         :name "Org headline"
         :mime-type "text/plain"))
     (mcp-server-lib-ert-verify-resource-read
-     "org://todo.org/headline/Tasks/Urgent"
-     '((uri . "org://todo.org/headline/Tasks/Urgent")
+     "org://a.org/headline/A/B"
+     '((uri . "org://a.org/headline/A/B")
        (mimeType . "text/plain")
-       (text
-        .
-        "params: ((\"filename\" . \"todo.org\") (\"path\" . \"Tasks/Urgent\"))")))))
+       (text . "params: ((\"filename\" . \"a.org\") (\"path\" . \"A/B\"))")))))
 
 (ert-deftest mcp-server-lib-test-register-resource-missing-name ()
   "Test error when registering template without name."
-  (with-suppressed-warnings ((obsolete
-                              mcp-server-lib-register-resource))
-    (mcp-server-lib-ert-with-server
-     :tools nil
-     :resources nil
-     (should-error
-      (mcp-server-lib-register-resource
-       "test://{id}"
-       #'mcp-server-lib-test--resource-template-handler-dump-params)
-      :type 'error))))
+  (mcp-server-lib-ert-with-server
+    :tools nil
+    :resources
+    nil
+    (should-error
+     (funcall mcp-server-lib-test--legacy-register-resource
+              "test://{id}"
+              #'mcp-server-lib-test--resource-template-handler-dump-params)
+     :type 'error)))
 
 (ert-deftest mcp-server-lib-test-resources-read-direct-precedence ()
   "Test that direct resources take precedence over resource templates."
@@ -5356,12 +4923,9 @@ form's `--build-resource-entry' code path."
          :name "Direct Resource"))
     ;; Should get direct resource content
     (mcp-server-lib-ert-verify-resource-read
-     "test://exact"
-     '((uri . "test://exact") (text . "test result")))))
+     "test://exact" '((uri . "test://exact") (text . "test result")))))
 
-(ert-deftest
-    mcp-server-lib-test-resources-read-multiple-template-schemes
-    ()
+(ert-deftest mcp-server-lib-test-resources-read-multiple-template-schemes ()
   "Test that resource templates with different schemes route correctly."
   (mcp-server-lib-test--with-template-resources
       '(("org://{filename}"
@@ -5377,8 +4941,7 @@ form's `--build-resource-entry' code path."
     (mcp-server-lib-ert-verify-resource-read
      "doc://manual.pdf"
      '((uri . "doc://manual.pdf")
-       (text
-        . "Handler-2: params: ((\"docname\" . \"manual.pdf\"))")))))
+       (text . "Handler-2: params: ((\"docname\" . \"manual.pdf\"))")))))
 
 (ert-deftest mcp-server-lib-test-resources-read-no-template-match ()
   "Test error when no resource template matches the URI."
@@ -5390,14 +4953,12 @@ form's `--build-resource-entry' code path."
     (mcp-server-lib-test--check-templates
      '(((uriTemplate . "test://{id}") (name . "Test Template"))))
     ;; Try to read with non-matching URI
-    (mcp-server-lib-test--read-resource-error
+    (mcp-server-lib-test--read-resource-error-response
      "other://123"
      mcp-server-lib-jsonrpc-error-invalid-params
      "Resource not found: other://123")))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-empty-parameter-value
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-empty-parameter-value ()
   "Test resource template matching with empty parameter value."
   (mcp-server-lib-test--with-resources
       (("org://{filename}"
@@ -5405,8 +4966,7 @@ form's `--build-resource-entry' code path."
         :name "Org file template"))
     ;; Test URI with empty filename parameter
     (mcp-server-lib-ert-verify-resource-read
-     "org://"
-     '((uri . "org://") (text . "params: ((\"filename\" . \"\"))")))))
+     "org://" '((uri . "org://") (text . "params: ((\"filename\" . \"\"))")))))
 
 (ert-deftest mcp-server-lib-test-unregister-resource-multiple ()
   "Test unregistering one resource when multiple are registered."
@@ -5421,16 +4981,12 @@ form's `--build-resource-entry' code path."
         #'mcp-server-lib-test--resource-template-handler-dump-params
         :name "Test Files"))
     ;; Verify all three are listed
-    (let ((resources
-           (mcp-server-lib-ert-get-resource-templates-list)))
+    (let ((resources (mcp-server-lib-ert-get-resource-templates-list)))
       (should (= 3 (length resources))))
     ;; Unregister the middle one
-    (with-suppressed-warnings ((obsolete
-                                mcp-server-lib-unregister-resource))
-      (mcp-server-lib-unregister-resource "doc://{docname}"))
+    (funcall mcp-server-lib-test--legacy-unregister-resource "doc://{docname}")
     ;; Verify only two remain
-    (let ((resources
-           (mcp-server-lib-ert-get-resource-templates-list)))
+    (let ((resources (mcp-server-lib-ert-get-resource-templates-list)))
       (should (= 2 (length resources)))
       ;; Check the remaining ones
       (should
@@ -5452,80 +5008,76 @@ form's `--build-resource-entry' code path."
      "test://123"
      '((uri . "test://123") (text . "params: ((\"id\" . \"123\"))")))
     ;; Verify the unregistered template no longer matches
-    (mcp-server-lib-test--read-resource-error
+    (mcp-server-lib-test--read-resource-error-response
      "doc://manual.pdf"
      mcp-server-lib-jsonrpc-error-invalid-params
      "Resource not found: doc://manual.pdf")))
 
-(ert-deftest mcp-server-lib-test-resources-read-template-handler-error
-    ()
+(ert-deftest mcp-server-lib-test-resources-read-template-handler-error ()
   "Test template handler errors bumping metrics and returning JSON-RPC errors."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("error://{id}"
-        mcp-server-lib-test--template-handler-error
-        :name "Error Template"))
-     ;; Verify the template is registered
-     (mcp-server-lib-test--check-templates
-      '(((uriTemplate . "error://{id}") (name . "Error Template"))))
-     (mcp-server-lib-test--check-resource-read-error
-       "error://test"
-       mcp-server-lib-jsonrpc-error-internal
-       "Error reading resource error://test: Generic error occurred"))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("error://{id}"
+         mcp-server-lib-test--template-handler-error
+         :name "Error Template"))
+      ;; Verify the template is registered
+      (mcp-server-lib-test--check-templates
+       '(((uriTemplate . "error://{id}") (name . "Error Template"))))
+      (mcp-server-lib-test--check-resource-read-error-response
+        "error://test"
+        mcp-server-lib-jsonrpc-error-internal
+        "Error reading resource error://test: Generic error occurred"))))
 
-(ert-deftest mcp-server-lib-test-resources-read-template-handler-nil
-    ()
+(ert-deftest mcp-server-lib-test-resources-read-template-handler-nil ()
   "Test nil-returning template handler produces valid response with empty text."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("nil://{id}"
-        mcp-server-lib-test--resource-template-handler-nil
-        :name "Nil Template"))
-     ;; Verify the template is registered
-     (mcp-server-lib-test--check-templates
-      '(((uriTemplate . "nil://{id}") (name . "Nil Template"))))
-     ;; Read the resource
-     (mcp-server-lib-ert-verify-resource-read
-      "nil://test" '((uri . "nil://test") (text . nil))))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("nil://{id}"
+         mcp-server-lib-test--resource-template-handler-nil
+         :name "Nil Template"))
+      ;; Verify the template is registered
+      (mcp-server-lib-test--check-templates
+       '(((uriTemplate . "nil://{id}") (name . "Nil Template"))))
+      ;; Read the resource
+      (mcp-server-lib-ert-verify-resource-read
+       "nil://test" '((uri . "nil://test") (text . nil))))))
 
-(ert-deftest
-    mcp-server-lib-test-resources-read-template-handler-undefined
-    ()
+(ert-deftest mcp-server-lib-test-resources-read-template-handler-undefined ()
   "Test reading a resource template whose handler function no longer exists."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("undefined://{id}"
-        mcp-server-lib-test--handler-to-be-undefined
-        :name "Undefined Handler Template"))
-     ;; Verify the template is registered
-     (mcp-server-lib-test--check-templates
-      '(((uriTemplate . "undefined://{id}")
-         (name . "Undefined Handler Template"))))
-     (mcp-server-lib-test--with-undefined-function
-         'mcp-server-lib-test--handler-to-be-undefined
-       (mcp-server-lib-ert-with-metrics-tracking
-        (("resources/read" 1 1))
-        ;; Try to read the resource - should return an error
-        (mcp-server-lib-test--read-resource-error
-         "undefined://test-123" mcp-server-lib-jsonrpc-error-internal
-         (concat
-          "Error reading resource undefined://test-123: "
-          (mcp-server-lib-test--emacs-error-message
-           'void-function
-           'mcp-server-lib-test--handler-to-be-undefined))))))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("undefined://{id}"
+         mcp-server-lib-test--handler-to-be-undefined
+         :name "Undefined Handler Template"))
+      ;; Verify the template is registered
+      (mcp-server-lib-test--check-templates
+       '(((uriTemplate . "undefined://{id}")
+          (name . "Undefined Handler Template"))))
+      (mcp-server-lib-test--with-undefined-function
+          'mcp-server-lib-test--handler-to-be-undefined
+        (mcp-server-lib-ert-with-metrics-tracking (("resources/read" 1 1))
+          ;; Try to read the resource - should return an error
+          (mcp-server-lib-test--read-resource-error-response
+           "undefined://test-123" mcp-server-lib-jsonrpc-error-internal
+           (concat
+            "Error reading resource undefined://test-123: "
+            (mcp-server-lib-test--emacs-error-message
+             'void-function
+             'mcp-server-lib-test--handler-to-be-undefined))))))))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-scheme-case-insensitive
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-scheme-case-insensitive ()
   "Test that URI schemes should be case-insensitive per RFC 3986."
   (mcp-server-lib-test--with-resources
       (("test://{id}"
@@ -5538,76 +5090,70 @@ form's `--build-resource-entry' code path."
     ;; Test mixed case scheme should match
     (mcp-server-lib-ert-verify-resource-read
      "Test://456"
-     '((uri . "Test://456")
-       (text . "params: ((\"id\" . \"456\"))")))))
+     '((uri . "Test://456") (text . "params: ((\"id\" . \"456\"))")))))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-variable-names-case-sensitive
+(ert-deftest mcp-server-lib-test-resource-template-variable-names-case-sensitive
     ()
   "Test that variable names in templates are case-sensitive per RFC 6570."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("test://{username}"
-        mcp-server-lib-test--resource-template-handler-dump-params
-        :name "Lowercase Template")
-       ("test://{USERNAME}"
-        mcp-server-lib-test--resource-template-handler-dump-params-2
-        :name "Uppercase Template"))
-     ;; Both templates should be registered
-     (mcp-server-lib-test--check-templates
-      '(((uriTemplate . "test://{username}")
-         (name . "Lowercase Template"))
-        ((uriTemplate . "test://{USERNAME}")
-         (name . "Uppercase Template"))))
-     ;; Test that they extract different variables
-     (mcp-server-lib-ert-verify-resource-read
-      "test://john"
-      '((uri . "test://john")
-        (text . "params: ((\"username\" . \"john\"))"))))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("test://{username}"
+         mcp-server-lib-test--resource-template-handler-dump-params
+         :name "Lowercase Template")
+        ("test://{USERNAME}"
+         mcp-server-lib-test--resource-template-handler-dump-params-2
+         :name "Uppercase Template"))
+      ;; Both templates should be registered
+      (mcp-server-lib-test--check-templates
+       '(((uriTemplate . "test://{username}") (name . "Lowercase Template"))
+         ((uriTemplate . "test://{USERNAME}") (name . "Uppercase Template"))))
+      ;; Test that they extract different variables
+      (mcp-server-lib-ert-verify-resource-read
+       "test://john"
+       '((uri . "test://john")
+         (text . "params: ((\"username\" . \"john\"))"))))))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-path-literals-case-sensitive
+(ert-deftest mcp-server-lib-test-resource-template-path-literals-case-sensitive
     ()
   "Test that literal path segments are case-sensitive."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("test://path/{id}"
-        mcp-server-lib-test--resource-template-handler-dump-params
-        :name "Lowercase Path Template")
-       ("test://PATH/{id}"
-        mcp-server-lib-test--resource-template-handler-dump-params-2
-        :name "Uppercase Path Template"))
-     ;; Both templates should be registered
-     (mcp-server-lib-test--check-templates
-      '(((uriTemplate . "test://path/{id}")
-         (name . "Lowercase Path Template"))
-        ((uriTemplate . "test://PATH/{id}")
-         (name . "Uppercase Path Template"))))
-     ;; Test lowercase path matches only lowercase template
-     (mcp-server-lib-ert-verify-resource-read
-      "test://path/123"
-      '((uri . "test://path/123")
-        (text . "params: ((\"id\" . \"123\"))")))
-     ;; Test uppercase path matches only uppercase template
-     (mcp-server-lib-ert-verify-resource-read
-      "test://PATH/456"
-      '((uri . "test://PATH/456")
-        (text . "Handler-2: params: ((\"id\" . \"456\"))")))
-     ;; Test mixed case path doesn't match either
-     (mcp-server-lib-test--read-resource-error
-      "test://Path/789"
-      mcp-server-lib-jsonrpc-error-invalid-params
-      "Resource not found: test://Path/789"))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("test://path/{id}"
+         mcp-server-lib-test--resource-template-handler-dump-params
+         :name "Lowercase Path Template")
+        ("test://PATH/{id}"
+         mcp-server-lib-test--resource-template-handler-dump-params-2
+         :name "Uppercase Path Template"))
+      ;; Both templates should be registered
+      (mcp-server-lib-test--check-templates
+       '(((uriTemplate . "test://path/{id}")
+          (name . "Lowercase Path Template"))
+         ((uriTemplate . "test://PATH/{id}")
+          (name . "Uppercase Path Template"))))
+      ;; Test lowercase path matches only lowercase template
+      (mcp-server-lib-ert-verify-resource-read
+       "test://path/123"
+       '((uri . "test://path/123") (text . "params: ((\"id\" . \"123\"))")))
+      ;; Test uppercase path matches only uppercase template
+      (mcp-server-lib-ert-verify-resource-read
+       "test://PATH/456"
+       '((uri . "test://PATH/456")
+         (text . "Handler-2: params: ((\"id\" . \"456\"))")))
+      ;; Test mixed case path doesn't match either
+      (mcp-server-lib-test--read-resource-error-response
+       "test://Path/789"
+       mcp-server-lib-jsonrpc-error-invalid-params
+       "Resource not found: test://Path/789"))))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-unicode-in-variables
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-unicode-in-variables ()
   "Test Unicode characters in variable values with proper percent-encoding."
   (mcp-server-lib-test--with-resources
       (("org://{filename}"
@@ -5629,63 +5175,60 @@ form's `--build-resource-entry' code path."
      '((uri . "org://文档.org")
        (text . "params: ((\"filename\" . \"文档.org\"))")))))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-percent-encoded-extraction
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-percent-encoded-extraction ()
   "Test that extracted parameters remain percent-encoded."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("file://{path}"
-        mcp-server-lib-test--resource-template-handler-dump-params
-        :name "File template"))
-     ;; Test spaces remain encoded
-     (mcp-server-lib-ert-verify-resource-read
-      "file://my%20document.txt"
-      '((uri . "file://my%20document.txt")
-        (text . "params: ((\"path\" . \"my%20document.txt\"))")))
-     ;; Test Unicode remains encoded
-     (mcp-server-lib-ert-verify-resource-read
-      "file://caf%C3%A9.txt"
-      '((uri . "file://caf%C3%A9.txt")
-        (text . "params: ((\"path\" . \"caf%C3%A9.txt\"))")))
-     ;; Test special characters remain encoded
-     (mcp-server-lib-ert-verify-resource-read
-      "file://file%2Bwith%2Bplus.txt"
-      '((uri . "file://file%2Bwith%2Bplus.txt")
-        (text
-         . "params: ((\"path\" . \"file%2Bwith%2Bplus.txt\"))"))))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("file://{path}"
+         mcp-server-lib-test--resource-template-handler-dump-params
+         :name "File template"))
+      ;; Test spaces remain encoded
+      (mcp-server-lib-ert-verify-resource-read
+       "file://my%20document.txt"
+       '((uri . "file://my%20document.txt")
+         (text . "params: ((\"path\" . \"my%20document.txt\"))")))
+      ;; Test Unicode remains encoded
+      (mcp-server-lib-ert-verify-resource-read
+       "file://caf%C3%A9.txt"
+       '((uri . "file://caf%C3%A9.txt")
+         (text . "params: ((\"path\" . \"caf%C3%A9.txt\"))")))
+      ;; Test special characters remain encoded
+      (mcp-server-lib-ert-verify-resource-read
+       "file://file%2Bwith%2Bplus.txt"
+       '((uri . "file://file%2Bwith%2Bplus.txt")
+         (text . "params: ((\"path\" . \"file%2Bwith%2Bplus.txt\"))"))))))
 
 (ert-deftest
     mcp-server-lib-test-resource-template-reserved-expansion-passthrough
     ()
   "Test that {+var} allows reserved chars without encoding."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   (mcp-server-lib-test--with-server
-     :resources
-     '(("file:///{+path}"
-        mcp-server-lib-test--resource-template-handler-dump-params
-        :name "File path template"))
-     ;; Test mixed reserved characters
-     (mcp-server-lib-ert-verify-resource-read
-      "file:///path/with?query=value#section"
-      '((uri . "file:///path/with?query=value#section")
-        (text
-         .
-         "params: ((\"path\" . \"path/with?query=value#section\"))"))))))
+    :tools nil
+    :resources
+    nil
+    (mcp-server-lib-test--with-server
+      :resources
+      '(("file:///{+path}"
+         mcp-server-lib-test--resource-template-handler-dump-params
+         :name "File path template"))
+      ;; Test mixed reserved characters
+      (mcp-server-lib-ert-verify-resource-read
+       "file:///path/with?query=value#section"
+       '((uri . "file:///path/with?query=value#section")
+         (text
+          . "params: ((\"path\" . \"path/with?query=value#section\"))"))))))
 
 (ert-deftest mcp-server-lib-test-resources-read-malformed-params ()
   "Test resources/read with invalid params (a string, not an object)."
-  (mcp-server-lib-test--with-resources
-      (("test://resource"
-        #'mcp-server-lib-test--return-string
-        :name "Test Resource"))
+  (mcp-server-lib-test--with-resources (("test://resource"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Test Resource"))
     ;; Test with string params instead of object
-    (mcp-server-lib-test--check-resource-read-request-error
+    (mcp-server-lib-test--check-resource-read-request-error-response
      "invalid string params"
      mcp-server-lib-jsonrpc-error-internal
      "Internal error: Wrong type argument: listp, \"invalid string params\"")))
@@ -5693,45 +5236,41 @@ form's `--build-resource-entry' code path."
 (ert-deftest mcp-server-lib-test-resources-read-missing-uri ()
   "Test resources/read without uri parameter."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   ;; Test missing uri parameter
-   (mcp-server-lib-test--check-resource-read-request-error
-    nil ; No uri
-    mcp-server-lib-jsonrpc-error-invalid-params
-    "Resource not found: nil")))
+    :tools nil
+    :resources nil
+    ;; Test missing uri parameter
+    (mcp-server-lib-test--check-resource-read-request-error-response
+     nil ; No uri
+     mcp-server-lib-jsonrpc-error-invalid-params "Resource not found: nil")))
 
 (ert-deftest mcp-server-lib-test-resources-read-numeric-uri ()
   "Test resources/read with numeric uri."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   ;; Test with number uri
-   (mcp-server-lib-test--check-resource-read-request-error
-    '((uri . 123))
-    mcp-server-lib-jsonrpc-error-invalid-params
-    "Resource not found: 123")))
+    :tools nil
+    :resources nil
+    ;; Test with number uri
+    (mcp-server-lib-test--check-resource-read-request-error-response
+     '((uri . 123))
+     mcp-server-lib-jsonrpc-error-invalid-params
+     "Resource not found: 123")))
 
 (ert-deftest mcp-server-lib-test-resources-read-array-uri ()
   "Test resources/read with array uri."
   (mcp-server-lib-ert-with-server
-   :tools nil
-   :resources nil
-   ;; Test with array uri
-   (mcp-server-lib-test--check-resource-read-request-error
-    '((uri . ["test" "array"]))
-    mcp-server-lib-jsonrpc-error-invalid-params
-    "Resource not found: [test array]")))
+    :tools nil
+    :resources nil
+    ;; Test with array uri
+    (mcp-server-lib-test--check-resource-read-request-error-response
+     '((uri . ["test" "array"]))
+     mcp-server-lib-jsonrpc-error-invalid-params
+     "Resource not found: [test array]")))
 
-(ert-deftest
-    mcp-server-lib-test-resource-template-handler-wrong-signature
-    ()
+(ert-deftest mcp-server-lib-test-resource-template-handler-wrong-signature ()
   "Test template handler that doesn't accept params argument."
-  (mcp-server-lib-test--with-resources
-      (("test://{id}"
-        #'mcp-server-lib-test--return-string
-        :name "Wrong Signature Handler"))
-    (mcp-server-lib-test--read-resource-error
+  (mcp-server-lib-test--with-resources (("test://{id}"
+                                         #'mcp-server-lib-test--return-string
+                                         :name "Wrong Signature Handler"))
+    (mcp-server-lib-test--read-resource-error-response
      "test://123" mcp-server-lib-jsonrpc-error-internal
      (concat
       "Error reading resource test://123: "
@@ -5756,24 +5295,18 @@ maintain separate namespaces."
       '((mcp-server-lib-test--tool-handler-empty-string
          :id "test-tool"
          :description "Server 2 tool"))
-      (mcp-server-lib-test--with-servers '(("server1"
-                                            :tools t
-                                            :resources nil)
-                                           ("server2"
-                                            :tools t
-                                            :resources nil))
+      (mcp-server-lib-test--with-servers '(("server1" :tools t :resources nil)
+                                           ("server2" :tools t :resources nil))
         ;; Call tool on server1 - should get "test result"
         (let ((mcp-server-lib-ert-server-id "server1"))
           (should
            (string=
-            "test result"
-            (mcp-server-lib-ert-call-tool "test-tool" nil))))
+            "test result" (mcp-server-lib-ert-call-tool "test-tool" nil))))
 
         ;; Call tool on server2 - should get ""
         (let ((mcp-server-lib-ert-server-id "server2"))
           (should
-           (string=
-            "" (mcp-server-lib-ert-call-tool "test-tool" nil))))))))
+           (string= "" (mcp-server-lib-ert-call-tool "test-tool" nil))))))))
 
 (ert-deftest mcp-server-lib-test-multi-server-resource-dispatch ()
   "Test multi-server resource isolation.
@@ -5793,12 +5326,8 @@ maintain separate namespaces."
          mcp-server-lib-test--tool-handler-empty-string
          :name "Test Resource"
          :description "Server 2 resource"))
-      (mcp-server-lib-test--with-servers '(("server1"
-                                            :tools nil
-                                            :resources t)
-                                           ("server2"
-                                            :tools nil
-                                            :resources t))
+      (mcp-server-lib-test--with-servers '(("server1" :tools nil :resources t)
+                                           ("server2" :tools nil :resources t))
         ;; Read from server1 - should get "test result"
         (let ((mcp-server-lib-ert-server-id "server1"))
           (mcp-server-lib-ert-verify-resource-read
@@ -5808,8 +5337,7 @@ maintain separate namespaces."
         ;; Read from server2 - should get ""
         (let ((mcp-server-lib-ert-server-id "server2"))
           (mcp-server-lib-ert-verify-resource-read
-           "test://resource"
-           '((uri . "test://resource") (text . ""))))))))
+           "test://resource" '((uri . "test://resource") (text . ""))))))))
 
 (ert-deftest mcp-server-lib-test-multi-server-template-dispatch ()
   "Test multi-server resource template isolation.
@@ -5827,18 +5355,13 @@ servers maintain separate namespaces."
       '(("test://{id}"
          mcp-server-lib-test--resource-template-handler-dump-params-2
          :name "Test Template"))
-      (mcp-server-lib-test--with-servers '(("server1"
-                                            :tools nil
-                                            :resources t)
-                                           ("server2"
-                                            :tools nil
-                                            :resources t))
+      (mcp-server-lib-test--with-servers '(("server1" :tools nil :resources t)
+                                           ("server2" :tools nil :resources t))
         ;; Read from server1 - should get handler 1 output
         (let ((mcp-server-lib-ert-server-id "server1"))
           (mcp-server-lib-ert-verify-resource-read
            "test://123"
-           '((uri . "test://123")
-             (text . "params: ((\"id\" . \"123\"))"))))
+           '((uri . "test://123") (text . "params: ((\"id\" . \"123\"))"))))
 
         ;; Read from server2 - should get handler 2 output
         (let ((mcp-server-lib-ert-server-id "server2"))
@@ -5855,39 +5378,31 @@ The `Eask' file's `(package ...)' form, the `;; Version:' headers of
 `mcp-server-lib.el' and `mcp-server-lib-ert.el', and the `NEWS'
 top-section heading must all report the same version."
   (let* ((eask-content (mcp-server-lib-test--read-repo-file "Eask"))
-         (el-content
-          (mcp-server-lib-test--read-repo-file "mcp-server-lib.el"))
+         (el-content (mcp-server-lib-test--read-repo-file "mcp-server-lib.el"))
          (ert-content
-          (mcp-server-lib-test--read-repo-file
-           "mcp-server-lib-ert.el"))
+          (mcp-server-lib-test--read-repo-file "mcp-server-lib-ert.el"))
          (news-content (mcp-server-lib-test--read-repo-file "NEWS"))
          (eask-version
-          (and (string-match
-                "(package[ \t\n]+\"[^\"]+\"[ \t\n]+\"\\([^\"]+\\)\""
-                eask-content)
-               (match-string 1 eask-content)))
-         (el-version
-          (and (string-match
-                "^;;[ \t]+Version:[ \t]+\\(\\S-+\\)" el-content)
-               (match-string 1 el-content)))
-         (ert-version
-          (and (string-match
-                "^;;[ \t]+Version:[ \t]+\\(\\S-+\\)" ert-content)
-               (match-string 1 ert-content)))
-         (news-version
           (and
            (string-match
-            "^\\* Changes in mcp-server-lib \\(\\S-+\\)" news-content)
-           (match-string 1 news-content))))
+            "(package[ \t\n]+\"[^\"]+\"[ \t\n]+\"\\([^\"]+\\)\"" eask-content)
+           (match-string 1 eask-content)))
+         (el-version
+          (and (string-match "^;;[ \t]+Version:[ \t]+\\(\\S-+\\)" el-content)
+               (match-string 1 el-content)))
+         (ert-version
+          (and (string-match "^;;[ \t]+Version:[ \t]+\\(\\S-+\\)" ert-content)
+               (match-string 1 ert-content)))
+         (news-version
+          (and (string-match
+                "^\\* Changes in mcp-server-lib \\(\\S-+\\)" news-content)
+               (match-string 1 news-content))))
     (unless (stringp eask-version)
-      (ert-fail
-       "version not found in Eask via `(package ... \"VERSION\")'"))
+      (ert-fail "version not found in Eask via `(package ... \"VERSION\")'"))
     (unless (stringp el-version)
-      (ert-fail
-       "version not found in mcp-server-lib.el via `;; Version:'"))
+      (ert-fail "version not found in mcp-server-lib.el via `;; Version:'"))
     (unless (stringp ert-version)
-      (ert-fail
-       "version not found in mcp-server-lib-ert.el via `;; Version:'"))
+      (ert-fail "version not found in mcp-server-lib-ert.el via `;; Version:'"))
     (unless (stringp news-version)
       (ert-fail
        "version not found in NEWS via `* Changes in mcp-server-lib VERSION'"))
