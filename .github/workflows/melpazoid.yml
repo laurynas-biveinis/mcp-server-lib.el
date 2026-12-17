@@ -37,4 +37,4 @@ jobs:
             :files (:defaults "emacs-mcp-stdio.sh"))
           # set this to false (or remove it) if the package isn't on MELPA:
           EXIST_OK: true
-        run: echo "$GITHUB_REF" && make -C ~/melpazoid
+        run: echo "$GITHUB_REF" && make -C ~/melpazoid DOCKER_OUTPUT=--progress=plain
